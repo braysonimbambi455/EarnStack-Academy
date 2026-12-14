@@ -306,6 +306,30 @@ export default function Profile() {
 
   return (
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 20px 72px" }}>
+      <a
+        href="/dashboard"
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          background: "#fff",
+          border: "1px solid #e2e8f0",
+          color: "#153b65",
+          fontWeight: 700,
+          fontSize: 14,
+          padding: "9px 18px",
+          borderRadius: 999,
+          textDecoration: "none",
+          boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+          marginBottom: 24,
+        }}
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        Back to Dashboard
+      </a>
       <h1 style={{ fontSize: 34, fontWeight: 800, color: "#0f172a", margin: "0 0 8px", letterSpacing: "-0.5px" }}>Edit Profile</h1>
       <p style={{ color: "#64748b", fontSize: 15.5, margin: "0 0 32px", maxWidth: 640 }}>
         Add your details below. Your full name will appear on your certificates when you complete a course.
