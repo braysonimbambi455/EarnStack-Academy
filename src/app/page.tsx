@@ -46,12 +46,11 @@ const faqs = [
 ];
 
 export default function Home() {
-  const totalStudents = courses.reduce((sum, c) => sum + c.students, 0);
   const categories = [...new Set(courses.map((c) => c.category))];
 
   const stats = [
-    { value: `${totalStudents.toLocaleString("en-US")}+`, label: "Course enrollments" },
-    { value: `${courses.length}`, label: "Free courses" },
+    { value: "5+", label: "Course enrollments" },
+    { value: `${courses.length}+`, label: "Free courses" },
     { value: `${categories.length}`, label: "Topics" },
     { value: "100%", label: "Free forever" },
   ];
