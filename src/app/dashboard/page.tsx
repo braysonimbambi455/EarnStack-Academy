@@ -1,7 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { courses } from "@/data/courses";
+
+type CourseItem = {
+  id: number;
+  slug: string;
+  title: string;
+  tagline: string;
+  category: string;
+  price: number;
+  rating: number;
+  students: number;
+};
 
 type Profile = {
   name: string;
@@ -43,6 +53,8 @@ export default function Dashboard() {
   const [user, setUser] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [enrolled, setEnrolled] = useState<string[]>([]);
+  const [courses, setCourses] = useState<CourseItem[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
@@ -64,6 +76,42 @@ export default function Dashboard() {
           }
         })
         .catch(() => {});
+
+      fetch("/api/courses")
+        .then((r) => r.json().catch(() => ({})))
+        .then((d) => {
+          if (d.ok && Array.isArray(d.courses)) setCourses(d.courses);
+        })
+        .catch(() => {});
+
+      fetch(`/api/admin/check?email=${encodeURIComponent(e)}`)
+        .then((r) => r.json().catch(() => ({})))
+        .then((d) => setIsAdmin(!!d.isAdmin))
+        .catch(() => {});
+
+      fetch(`/api/enrollments?email=${encodeURIComponent(e)}`)
+        .then(async (r) => {
+          const d = await r.json().catch(() => ({}));
+          if (!d.ok) return;
+          let slugs: string[] = Array.isArray(d.slugs) ? d.slugs : [];
+          const local: string[] = JSON.parse(localStorage.getItem("enrolled") || "[]");
+          const missing = local.filter((s) => !slugs.includes(s));
+          if (missing.length) {
+            await Promise.all(
+              missing.map((slug) =>
+                fetch("/api/enrollments", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email: e, slug }),
+                }).catch(() => null)
+              )
+            );
+            slugs = [...slugs, ...missing];
+          }
+          localStorage.setItem("enrolled", JSON.stringify(slugs));
+          setEnrolled(slugs);
+        })
+        .catch(() => {});
     }
   }, [router]);
 
@@ -74,10 +122,18 @@ export default function Dashboard() {
     router.push("/");
   }
 
-  function enroll(slug: string) {
+  async function enroll(slug: string) {
     const next = [...enrolled, slug];
     setEnrolled(next);
     localStorage.setItem("enrolled", JSON.stringify(next));
+    if (email) {
+      await fetch("/api/enrollments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, slug }),
+      }).catch(() => null);
+      setCourses((prev) => prev.map((c) => (c.slug === slug ? { ...c, students: c.students + 1 } : c)));
+    }
   }
 
   if (!user) return null;
@@ -102,7 +158,7 @@ export default function Dashboard() {
     { value: memberSince || "—", label: "Member since" },
   ];
 
-  const courseCard = (c: (typeof courses)[number], enrolledFlag: boolean) => (
+  const courseCard = (c: CourseItem, enrolledFlag: boolean) => (
     <div key={c.id} style={{ ...cardStyle, padding: 22, display: "flex", flexDirection: "column", gap: 8 }}>
       <span style={{ alignSelf: "flex-start", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12, padding: "4px 10px", borderRadius: 999 }}>
         {c.category}
@@ -118,7 +174,7 @@ export default function Dashboard() {
           </>
         ) : (
           <>
-            <span style={{ color: "#8a6d2f", fontWeight: 800, fontSize: 13 }}>FREE</span>
+            <span style={{ color: "#8a6d2f", fontWeight: 800, fontSize: 13 }}>{c.price > 0 ? `$${c.price}` : "FREE"}</span>
             <button onClick={() => enroll(c.slug)} style={{ background: "#153b65", color: "#fff", fontWeight: 600, padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5 }}>
               Enroll (Free)
             </button>
@@ -154,6 +210,11 @@ export default function Dashboard() {
               <a href="/profile" style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none" }}>
                 Edit Profile
               </a>
+              {isAdmin && (
+                <a href="/admin" style={{ background: "#fff", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none" }}>
+                  Admin Panel
+                </a>
+              )}
               <button onClick={logout} style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.55)", fontWeight: 600, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}>
                 Logout
               </button>

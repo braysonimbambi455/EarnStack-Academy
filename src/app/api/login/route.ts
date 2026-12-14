@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   try {
@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
-    const u = await prisma.user.findUnique({ where: { email } });
+    const u = await withDbRetry(() => prisma.user.findUnique({ where: { email } }));
     if (!u || u.password !== password) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     return NextResponse.json({ ok: true, name: u.name, email: u.email, username: u.username, fullName: u.fullName, profileImage: u.profileImage });
   } catch (err) {

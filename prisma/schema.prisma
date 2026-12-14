@@ -9,17 +9,43 @@ datasource db {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
+  id           Int          @id @default(autoincrement())
   name         String
-  email        String   @unique
+  email        String       @unique
   password     String
-  username     String?  @unique
+  username     String?      @unique
   fullName     String?
   country      String?
   interests    String?
   hobbies      String?
   bio          String?
   profileImage String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @default(now()) @updatedAt
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now()) @updatedAt
+  enrollments  Enrollment[]
+}
+
+model Course {
+  id          Int          @id @default(autoincrement())
+  slug        String       @unique
+  title       String
+  tagline     String
+  category    String
+  price       Int          @default(0)
+  rating      Float        @default(4.8)
+  students    Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now()) @updatedAt
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
 }

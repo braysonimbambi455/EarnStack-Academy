@@ -1,4 +1,6 @@
-import { courses } from "@/data/courses";
+import { getCourses } from "@/lib/courses";
+
+export const dynamic = "force-dynamic";
 
 function FeatureIcon({ children }: { children: React.ReactNode }) {
   return (
@@ -45,7 +47,8 @@ const faqs = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const courses = await getCourses();
   const categories = [...new Set(courses.map((c) => c.category))];
 
   const stats = [

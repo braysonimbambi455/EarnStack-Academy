@@ -1,6 +1,9 @@
-import { courses } from "@/data/courses";
+import { getCourses } from "@/lib/courses";
 
-export default function About() {
+export const dynamic = "force-dynamic";
+
+export default async function About() {
+  const courses = await getCourses();
   const totalStudents = courses.reduce((sum, c) => sum + c.students, 0);
   const categories = new Set(courses.map((c) => c.category)).size;
 
