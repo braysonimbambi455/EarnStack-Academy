@@ -1,5 +1,26 @@
 "use client";
 import { useState } from "react";
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  boxSizing: "border-box",
+  padding: "12px 14px",
+  borderRadius: 12,
+  border: "1px solid #e2e8f0",
+  background: "#fff",
+  color: "#0f172a",
+  fontSize: 15,
+  fontFamily: "inherit",
+};
+
+const labelStyle: React.CSSProperties = {
+  display: "block",
+  fontSize: 14,
+  fontWeight: 600,
+  color: "#334155",
+  marginBottom: 8,
+};
+
 export default function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,16 +33,44 @@ export default function Signup() {
     if (d.ok) localStorage.setItem("user", name);
     setMsg(d.error || "Account created! You can now log in.");
   }
+  const isSuccess = msg === "Account created! You can now log in.";
   return (
-    <div style={{ maxWidth: 400, margin: "60px auto", padding: 24, background: "#111827", borderRadius: 16, border: "1px solid #1f2937" }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>Sign Up</h1>
-      <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} style={{ padding: 10, borderRadius: 8, border: "1px solid #374151", background: "#0a0a0f", color: "#fff" }} />
-        <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: 10, borderRadius: 8, border: "1px solid #374151", background: "#0a0a0f", color: "#fff" }} />
-        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} style={{ padding: 10, borderRadius: 8, border: "1px solid #374151", background: "#0a0a0f", color: "#fff" }} />
-        <button type="submit" style={{ background: "#34d399", color: "#000", fontWeight: 600, padding: 10, borderRadius: 8, border: "none" }}>Create Account</button>
+    <div style={{ maxWidth: 420, margin: "60px auto", padding: 32, background: "#fff", borderRadius: 16, border: "1px solid #e2e8f0", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+      <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: "0 0 8px", letterSpacing: "-0.5px" }}>Sign Up</h1>
+      <p style={{ color: "#64748b", fontSize: 14, margin: "0 0 24px" }}>Create your free EarnStack Academy account.</p>
+      <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div>
+          <label htmlFor="signup-name" style={labelStyle}>Name</label>
+          <input id="signup-name" type="text" autoComplete="name" required placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+        </div>
+        <div>
+          <label htmlFor="signup-email" style={labelStyle}>Email</label>
+          <input id="signup-email" type="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
+        </div>
+        <div>
+          <label htmlFor="signup-password" style={labelStyle}>Password</label>
+          <input id="signup-password" type="password" autoComplete="new-password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} style={inputStyle} />
+        </div>
+        <button type="submit" style={{ background: "#6366f1", color: "#fff", fontWeight: 700, fontSize: 16, padding: "12px 28px", borderRadius: 999, border: "none", cursor: "pointer", boxShadow: "0 10px 30px rgba(99,102,241,0.3)", fontFamily: "inherit" }}>Create Account</button>
       </form>
-      {msg && <p style={{ marginTop: 12, color: "#9ca3af" }}>{msg}</p>}
+      {msg && (
+        <p
+          role={isSuccess ? "status" : "alert"}
+          style={{
+            marginTop: 16,
+            background: isSuccess ? "#ecfdf5" : "#fef2f2",
+            border: `1px solid ${isSuccess ? "#a7f3d0" : "#fecaca"}`,
+            color: isSuccess ? "#065f34" : "#b91c1c",
+            fontWeight: 500,
+            fontSize: 14,
+            padding: "12px 16px",
+            borderRadius: 12,
+          }}
+        >
+          {msg}
+        </p>
+      )}
+      <p style={{ marginTop: 16, fontSize: 14, color: "#64748b", textAlign: "center" }}>Already have an account? <a href="/login" style={{ color: "#6366f1", fontWeight: 600, textDecoration: "none" }}>Log in</a></p>
     </div>
   );
 }
