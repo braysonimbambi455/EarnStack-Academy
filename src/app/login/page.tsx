@@ -29,10 +29,14 @@ export default function Login() {
   const [msg, setMsg] = useState("");
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
-    const d = await r.json();
-    if (d.ok) { localStorage.setItem("user", d.name); localStorage.setItem("email", email); router.push("/dashboard"); }
-    else setMsg(d.error);
+    try {
+      const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) { localStorage.setItem("user", d.fullName || d.name); localStorage.setItem("email", email); if (d.profileImage) localStorage.setItem("avatar", d.profileImage); else localStorage.removeItem("avatar"); router.push("/dashboard"); }
+      else setMsg(d.error || "Something went wrong. Please try again.");
+    } catch {
+      setMsg("Could not reach the server. Please try again.");
+    }
   }
   return (
     <div style={{ maxWidth: 420, margin: "60px auto", padding: 32, background: "#fff", borderRadius: 16, border: "1px solid #e2e8f0", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>

@@ -28,10 +28,14 @@ export default function Signup() {
   const [msg, setMsg] = useState("");
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const r = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, password }) });
-    const d = await r.json();
-    if (d.ok) localStorage.setItem("user", name);
-    setMsg(d.error || "Account created! You can now log in.");
+    try {
+      const r = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, password }) });
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) { localStorage.setItem("user", name); setMsg("Account created! You can now log in."); }
+      else setMsg(d.error || "Something went wrong. Please try again.");
+    } catch {
+      setMsg("Could not reach the server. Please try again.");
+    }
   }
   const isSuccess = msg === "Account created! You can now log in.";
   return (

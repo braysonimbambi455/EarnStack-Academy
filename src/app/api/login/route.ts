@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+
 export async function POST(req: Request) {
-  const { email, password } = await req.json();
-  const u = await prisma.user.findUnique({ where: { email } });
-  if (!u || u.password !== password) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
-  return NextResponse.json({ ok: true, name: u.name });
+  try {
+    const { email, password } = await req.json();
+    if (!email || !password) {
+      return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
+    }
+    const u = await prisma.user.findUnique({ where: { email } });
+    if (!u || u.password !== password) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+    return NextResponse.json({ ok: true, name: u.name, email: u.email, username: u.username, fullName: u.fullName, profileImage: u.profileImage });
+  } catch (err) {
+    console.error("Login failed:", err);
+    return NextResponse.json({ error: "Unable to log in right now. Please try again later." }, { status: 500 });
+  }
 }
