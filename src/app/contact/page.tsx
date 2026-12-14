@@ -12,8 +12,8 @@ function DetailIcon({ children }: { children: React.ReactNode }) {
         width: 44,
         height: 44,
         borderRadius: "50%",
-        background: "rgba(99,102,241,0.18)",
-        color: "#a5b4fc",
+        background: "rgba(203,169,109,0.18)",
+        color: "#cba96d",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -58,11 +58,11 @@ export default function Contact() {
 
   return (
     <div>
-      <section style={{ textAlign: "center", padding: "72px 20px 56px", background: "linear-gradient(135deg,#eef2ff,#faf5ff)", borderBottom: "1px solid #e2e8f0" }}>
-        <span style={{ display: "inline-block", background: "#fff", border: "1px solid #e0e7ff", color: "#6366f1", fontWeight: 700, fontSize: 12, letterSpacing: 1.5, padding: "6px 14px", borderRadius: 999, marginBottom: 20 }}>
+      <section style={{ textAlign: "center", padding: "72px 20px 56px", background: "linear-gradient(135deg,#e9eef3,#f5f4f2)", borderBottom: "1px solid #e2e8f0" }}>
+        <span style={{ display: "inline-block", background: "#fff", border: "1px solid #d8c5a2", color: "#153b65", fontWeight: 700, fontSize: 12, letterSpacing: 1.5, padding: "6px 14px", borderRadius: 999, marginBottom: 20 }}>
           GET IN TOUCH
         </span>
-        <h1 style={{ fontSize: 48, fontWeight: 900, margin: 0, background: "linear-gradient(90deg,#6366f1,#a855f7)", WebkitBackgroundClip: "text", color: "transparent", letterSpacing: "-1.5px" }}>
+        <h1 style={{ fontSize: 48, fontWeight: 900, margin: 0, background: "linear-gradient(90deg,#153b65,#1d5da0)", WebkitBackgroundClip: "text", color: "transparent", letterSpacing: "-1.5px" }}>
           Contact Us
         </h1>
         <p style={{ color: "#475569", fontSize: 18, lineHeight: 1.6, maxWidth: 640, margin: "16px auto 0" }}>
@@ -72,7 +72,7 @@ export default function Contact() {
 
       <section style={{ maxWidth: 1100, margin: "0 auto", padding: "56px 20px 80px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 32, overflow: "hidden", boxShadow: "0 20px 40px rgba(15,23,42,0.08)" }}>
-          <div style={{ background: "#0f172a", color: "#fff", padding: "40px 36px" }}>
+          <div style={{ background: "#0a284e", color: "#fff", padding: "40px 36px" }}>
             <h2 style={{ fontSize: 30, fontWeight: 800, lineHeight: 1.25, margin: "0 0 16px", letterSpacing: "-0.5px" }}>
               Let&apos;s talk<br />learning &amp; earning
             </h2>
@@ -86,7 +86,7 @@ export default function Contact() {
               </DetailIcon>
               <div>
                 <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: 1, color: "#94a3b8" }}>CALL US</p>
-                <a href={`tel:${PHONE}`} style={{ color: "#a5b4fc", fontWeight: 600, fontSize: 16, textDecoration: "none" }}>{PHONE}</a>
+                <a href={`tel:${PHONE}`} style={{ color: "#cba96d", fontWeight: 600, fontSize: 16, textDecoration: "none" }}>{PHONE}</a>
               </div>
             </div>
 
@@ -134,14 +134,14 @@ export default function Contact() {
               </div>
               <button
                 type="submit"
-                style={{ background: "#6366f1", color: "#fff", fontWeight: 700, fontSize: 16, padding: "14px 28px", borderRadius: 999, border: "none", cursor: "pointer", boxShadow: "0 10px 30px rgba(99,102,241,0.3)", fontFamily: "inherit" }}
+                style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 16, padding: "14px 28px", borderRadius: 999, border: "none", cursor: "pointer", boxShadow: "0 10px 30px rgba(21,59,101,0.3)", fontFamily: "inherit" }}
               >
                 Send message →
               </button>
             </form>
 
             {msg && (
-              <p role="status" style={{ marginTop: 20, background: "#eef2ff", border: "1px solid #c7d2fe", color: "#4338ca", fontWeight: 500, fontSize: 14, padding: "12px 16px", borderRadius: 12 }}>
+              <p role="status" style={{ marginTop: 20, background: "#e9eef3", border: "1px solid #c3d2e0", color: "#153b65", fontWeight: 500, fontSize: 14, padding: "12px 16px", borderRadius: 12 }}>
                 {msg}
               </p>
             )}

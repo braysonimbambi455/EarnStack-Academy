@@ -21,7 +21,7 @@ export default function CoursesPage() {
           <a key={c.id} href={`/courses/${c.slug}`} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 22, textDecoration: "none", color: "#0f172a", display: "block", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
             <h3 style={{ fontWeight: 600, marginBottom: 6, fontSize: 18 }}>{c.title}</h3>
             <p style={{ color: "#64748b", fontSize: 14, marginBottom: 12 }}>{c.tagline}</p>
-            <span style={{ color: "#6366f1", fontWeight: 600, fontSize: 14 }}>FREE →</span>
+            <span style={{ color: "#153b65", fontWeight: 600, fontSize: 14 }}>FREE →</span>
           </a>
         ))}
       </div>

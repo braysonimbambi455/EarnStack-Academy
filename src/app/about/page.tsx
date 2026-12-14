@@ -1,7 +1,7 @@
 export default function About() {
   return (
     <div style={{ maxWidth: 1152, margin: "0 auto", padding: "48px 16px" }}>
-      <h1 style={{ fontSize: 40, fontWeight: 800, marginBottom: 16, background: "linear-gradient(90deg,#34d399,#60a5fa)", WebkitBackgroundClip: "text", color: "transparent" }}>About EarnStack Academy</h1>
+      <h1 style={{ fontSize: 40, fontWeight: 800, marginBottom: 16, background: "linear-gradient(90deg,#0a284e,#1d5da0)", WebkitBackgroundClip: "text", color: "transparent" }}>About EarnStack Academy</h1>
       <p style={{ color: "#9ca3af", fontSize: 18, lineHeight: 1.7, marginBottom: 32, maxWidth: 720 }}>We help developers learn real-world skills, earn money online, and market themselves. All courses are 100% free.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 24 }}>
         {[1,2,3].map((n) => (

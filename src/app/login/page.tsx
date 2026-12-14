@@ -47,10 +47,10 @@ export default function Login() {
           <label htmlFor="login-password" style={labelStyle}>Password</label>
           <input id="login-password" type="password" autoComplete="current-password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} style={inputStyle} />
         </div>
-        <button type="submit" style={{ background: "#6366f1", color: "#fff", fontWeight: 700, fontSize: 16, padding: "12px 28px", borderRadius: 999, border: "none", cursor: "pointer", boxShadow: "0 10px 30px rgba(99,102,241,0.3)", fontFamily: "inherit" }}>Log In</button>
+        <button type="submit" style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 16, padding: "12px 28px", borderRadius: 999, border: "none", cursor: "pointer", boxShadow: "0 10px 30px rgba(21,59,101,0.3)", fontFamily: "inherit" }}>Log In</button>
       </form>
       {msg && <p role="alert" style={{ marginTop: 16, background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", fontWeight: 500, fontSize: 14, padding: "12px 16px", borderRadius: 12 }}>{msg}</p>}
-      <p style={{ marginTop: 16, fontSize: 14, color: "#64748b", textAlign: "center" }}>No account? <a href="/signup" style={{ color: "#6366f1", fontWeight: 600, textDecoration: "none" }}>Sign up</a></p>
+      <p style={{ marginTop: 16, fontSize: 14, color: "#64748b", textAlign: "center" }}>No account? <a href="/signup" style={{ color: "#153b65", fontWeight: 600, textDecoration: "none" }}>Sign up</a></p>
     </div>
   );
 }

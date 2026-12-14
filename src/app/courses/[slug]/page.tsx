@@ -9,7 +9,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
 
       <h1 style={{ fontSize: 32, fontWeight: 700, marginBottom: 8 }}>{course.title}</h1>
       <p style={{ color: "#9ca3af", marginBottom: 24 }}>{course.tagline}</p>
-      <a href="#" style={{ display: "inline-block", background: "#34d399", color: "#000", fontWeight: 600, padding: "12px 24px", borderRadius: 10, textDecoration: "none", marginBottom: 24 }}>Enroll Now ${course.price}</a>
+      <a href="#" style={{ display: "inline-block", background: "#153b65", color: "#fff", fontWeight: 600, padding: "12px 24px", borderRadius: 10, textDecoration: "none", marginBottom: 24 }}>Enroll Now ${course.price}</a>
     </div>
   );
 }

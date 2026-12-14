@@ -25,7 +25,7 @@ export default function Dashboard() {
     <div key={c.id} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
       <h3 style={{ fontWeight: 600, marginBottom: 4, color: "#0f172a" }}>{c.title}</h3>
       <p style={{ color: "#64748b", fontSize: 13, marginBottom: 8 }}>{c.tagline}</p>
-      {enrolledFlag ? <span style={{ color: "#6366f1", fontSize: 13, fontWeight: 600 }}>Enrolled</span> : <button onClick={() => enroll(c.slug)} style={{ background: "#6366f1", color: "#fff", fontWeight: 600, padding: "6px 12px", borderRadius: 8, border: "none", cursor: "pointer" }}>Enroll (Free)</button>}
+      {enrolledFlag ? <span style={{ color: "#153b65", fontSize: 13, fontWeight: 600 }}>Enrolled</span> : <button onClick={() => enroll(c.slug)} style={{ background: "#153b65", color: "#fff", fontWeight: 600, padding: "6px 12px", borderRadius: 8, border: "none", cursor: "pointer" }}>Enroll (Free)</button>}
     </div>
   );
   return (
@@ -33,7 +33,7 @@ export default function Dashboard() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, color: "#0f172a" }}>Welcome, {user}</h1>
         <div style={{ display: "flex", gap: 12 }}>
-          <a href="/profile" style={{ color: "#6366f1", textDecoration: "none", fontWeight: 500 }}>Edit Profile</a>
+          <a href="/profile" style={{ color: "#153b65", textDecoration: "none", fontWeight: 500 }}>Edit Profile</a>
           <button onClick={logout} style={{ background: "#ef4444", color: "#fff", fontWeight: 600, padding: "6px 12px", borderRadius: 8, border: "none", cursor: "pointer" }}>Logout</button>
         </div>
       </div>

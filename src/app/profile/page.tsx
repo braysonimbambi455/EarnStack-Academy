@@ -24,7 +24,7 @@ export default function Profile() {
       <form onSubmit={save} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <input value={name} onChange={(e) => setName(e.target.value)} style={{ padding: 10, borderRadius: 8, border: "1px solid #374151", background: "#0a0a0f", color: "#fff" }} />
         <input value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: 10, borderRadius: 8, border: "1px solid #374151", background: "#0a0a0f", color: "#fff" }} />
-        <button type="submit" style={{ background: "#34d399", color: "#000", fontWeight: 600, padding: 10, borderRadius: 8, border: "none" }}>Save</button>
+        <button type="submit" style={{ background: "#1d5da0", color: "#fff", fontWeight: 600, padding: 10, borderRadius: 8, border: "none" }}>Save</button>
       </form>
       {msg && <p style={{ marginTop: 12, color: "#9ca3af" }}>{msg}</p>}
     </div>
