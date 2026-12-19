@@ -5,5 +5,15 @@ export async function getCourses() {
 }
 
 export async function getCourseBySlug(slug: string) {
-  return withDbRetry(() => prisma.course.findUnique({ where: { slug } }));
+  return withDbRetry(() =>
+    prisma.course.findUnique({
+      where: { slug },
+      include: {
+        modules: {
+          orderBy: { order: "asc" },
+          include: { lessons: { orderBy: { order: "asc" } } },
+        },
+      },
+    })
+  );
 }

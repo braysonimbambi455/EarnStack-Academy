@@ -30,13 +30,39 @@ model Course {
   slug        String       @unique
   title       String
   tagline     String
+  description String?
+  coverImage  String?
   category    String
   price       Int          @default(0)
   rating      Float        @default(4.8)
   students    Int          @default(0)
+  level       String?      @default("Beginner")
+  whatYouLearn String?
+  requirements String?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @default(now()) @updatedAt
   enrollments Enrollment[]
+  modules     Module[]
+}
+
+model Module {
+  id        Int      @id @default(autoincrement())
+  courseId  Int
+  title     String
+  order     Int      @default(0)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+}
+
+model Lesson {
+  id           Int      @id @default(autoincrement())
+  moduleId     Int
+  title        String
+  contentType  String   @default("video") // video | document | quiz
+  contentUrl   String?
+  durationMins Int?     @default(5)
+  order        Int      @default(0)
+  module       Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 }
 
 model Enrollment {

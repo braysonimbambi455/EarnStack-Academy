@@ -1,21 +1,240 @@
-import { getCourseBySlug } from "@/lib/courses";
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { notFound } from "next/navigation";
-import EnrollButton from "./EnrollButton";
 
-export const dynamic = "force-dynamic";
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  boxSizing: "border-box",
+  padding: "12px 14px",
+  borderRadius: 12,
+  border: "1px solid #e2e8f0",
+  background: "#fff",
+  color: "#0f172a",
+  fontSize: 15,
+  fontFamily: "inherit",
+};
 
-export default async function CourseDetail({ params }: { params: { slug: string } }) {
-  const course = await getCourseBySlug(params.slug);
-  if (!course) return notFound();
+const labelStyle: React.CSSProperties = {
+  display: "block",
+  fontSize: 14,
+  fontWeight: 600,
+  color: "#334155",
+  marginBottom: 8,
+};
+
+const hintStyle: React.CSSProperties = {
+  fontSize: 12.5,
+  color: "#94a3b8",
+  margin: "6px 0 0",
+};
+
+function lessonIcon(contentType: string) {
+  if (contentType === "video") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polygon points="5 3 19 12 5 21 5 3" />
+        <line x1="5" y1="3" x2="19" y2="12" />
+        <line x1="5" y1="21" x2="19" y2="12" />
+      </svg>
+    );
+  }
+  if (contentType === "document") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+      </svg>
+    );
+  }
   return (
-    <div style={{ maxWidth: 768, margin: "0 auto", padding: "48px 16px" }}>
-      <span style={{ display: "inline-block", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12.5, padding: "5px 12px", borderRadius: 999, marginBottom: 16 }}>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <polygon points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
+
+export default function CourseDetail({ params }: { params: { slug: string } }) {
+  const router = useRouter();
+  const [course, setCourse] = useState<any>(null);
+  const [enrolled, setEnrolled] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [enrollMsg, setEnrollMsg] = useState("");
+  const [enrolling, setEnrolling] = useState(false);
+
+  useEffect(() => {
+    const email = localStorage.getItem("email") || "";
+    if (!email) {
+      setLoading(false);
+      return;
+    }
+    fetch(`/api/courses/${params.slug}?email=${encodeURIComponent(email)}`)
+      .then((r) => r.json().catch(() => ({})))
+      .then((d) => {
+        if (d.ok) {
+          setCourse(d.course);
+          setEnrolled(!!d.enrolled);
+        } else {
+          setEnrolled(false);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [params.slug]);
+
+  async function enroll() {
+    const email = localStorage.getItem("email") || "";
+    if (!email) {
+      router.push("/login");
+      return;
+    }
+    setEnrolling(true);
+    setEnrollMsg("");
+    try {
+      const r = await fetch("/api/enrollments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, slug: params.slug }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) {
+        setEnrolled(true);
+        if (course) {
+          setCourse({
+            ...course,
+            modules: course.modules.map((m: any) => ({
+              ...m,
+              lessons: m.lessons.map((l: any) => ({ ...l, contentUrl: l.contentUrl })),
+            })),
+          });
+        }
+        const current: string[] = JSON.parse(localStorage.getItem("enrolled") || "[]");
+        if (!current.includes(params.slug)) localStorage.setItem("enrolled", JSON.stringify([...current, params.slug]));
+      } else {
+        setEnrollMsg(d.error || "Something went wrong. Please try again.");
+      }
+    } catch {
+      setEnrollMsg("Could not reach the server. Please try again.");
+    } finally {
+      setEnrolling(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div style={{ maxWidth: 800, margin: "0 auto", padding: "64px 20px", color: "#64748b", fontSize: 15, textAlign: "center" }}>
+        Loading course…
+      </div>
+    );
+  }
+
+  if (!course) {
+    return notFound();
+  }
+
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto", padding: "40px 20px 80px" }}>
+      {course.coverImage && (
+        <img src={course.coverImage} alt={course.title} style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 16, marginBottom: 20, background: "#e2e8f0" }} />
+      )}
+      <span style={{ display: "inline-block", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12.5, padding: "5px 12px", borderRadius: 999, marginBottom: 12 }}>
         {course.category}
       </span>
-      <h1 style={{ fontSize: 36, fontWeight: 800, color: "#0f172a", margin: "0 0 12px", letterSpacing: "-0.5px" }}>{course.title}</h1>
+      <h1 style={{ fontSize: 36, fontWeight: 800, color: "#0f172a", margin: "0 0 10px", letterSpacing: "-0.5px" }}>{course.title}</h1>
       <p style={{ color: "#64748b", fontSize: 17, lineHeight: 1.6, marginBottom: 16 }}>{course.tagline}</p>
-      <p style={{ color: "#94a3b8", fontSize: 14, marginBottom: 28 }}>★ {course.rating} · {course.students.toLocaleString("en-US")} students</p>
-      <EnrollButton slug={course.slug} price={course.price} />
+      <p style={{ color: "#94a3b8", fontSize: 14, marginBottom: 24 }}>★ {course.rating} · {course.students.toLocaleString("en-US")} students · {course.level || "Beginner"}</p>
+
+      {course.description && (
+        <div style={{ marginBottom: 24 }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", margin: "0 0 6px" }}>About this course</p>
+          <p style={{ color: "#475569", fontSize: 15, lineHeight: 1.7, margin: 0 }}>{course.description}</p>
+        </div>
+      )}
+
+      {course.whatYouLearn && (
+        <div style={{ marginBottom: 24 }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", margin: "0 0 6px" }}>What you'll learn</p>
+          <p style={{ color: "#475569", fontSize: 15, lineHeight: 1.7, margin: 0 }}>{course.whatYouLearn}</p>
+        </div>
+      )}
+
+      {course.requirements && (
+        <div style={{ marginBottom: 24 }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", margin: "0 0 6px" }}>Requirements</p>
+          <p style={{ color: "#475569", fontSize: 15, lineHeight: 1.7, margin: 0 }}>{course.requirements}</p>
+        </div>
+      )}
+
+      {!enrolled && (
+        <div style={{ marginBottom: 30, padding: 24, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, textAlign: "center" }}>
+          <p style={{ color: "#64748b", fontSize: 15, margin: "0 0 16px" }}>Enroll to access all lessons and course content.</p>
+          <button
+            onClick={enroll}
+            disabled={enrolling}
+            style={{ display: "inline-block", background: "#153b65", color: "#fff", fontWeight: 600, fontSize: 15, padding: "12px 28px", borderRadius: 10, border: "none", cursor: enrolling ? "wait" : "pointer", fontFamily: "inherit", opacity: enrolling ? 0.7 : 1 }}
+          >
+            {enrolling ? "Enrolling..." : `Enroll Now ${course.price > 0 ? `$${course.price}` : "(Free)"}`}
+          </button>
+          {enrollMsg && <p role="alert" style={{ color: "#b91c1c", fontSize: 14, fontWeight: 500, marginTop: 12 }}>{enrollMsg}</p>}
+        </div>
+      )}
+
+      <div style={{ ...{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 24, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" } }}>
+        <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: "0 0 16px" }}>{enrolled ? "Course Content" : "Course Outline"}</h2>
+        <p style={{ color: "#64748b", fontSize: 14, margin: "0 0 20px" }}>
+          {enrolled
+            ? "All lessons are unlocked. Click a lesson to open its content."
+            : "Enroll to unlock lesson content and start learning."}
+        </p>
+
+        {course.modules.map((module: any) => (
+          <div key={module.id} style={{ marginBottom: 24 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, paddingBottom: 8, borderBottom: "2px solid #f1f5f9" }}>
+              <span style={{ fontSize: 13, fontWeight: 800, color: "#153b65" }}>Module {module.order}</span>
+              <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 600 }}>{module.lessons.length} lesson{module.lessons.length === 1 ? "" : "s"}</span>
+            </div>
+            <h3 style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", margin: "0 0 12px" }}>{module.title}</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {module.lessons.map((lesson: any) => (
+                <div key={lesson.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", background: "#f8fafc", borderRadius: 12, border: enrolled ? "none" : "1px dashed #cbd5e1" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                    {lessonIcon(lesson.contentType)}
+                    <span style={{ fontSize: 12.5, color: "#94a3b8", fontWeight: 600, minWidth: 20, textAlign: "center" }}>{lesson.order}</span>
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <p style={{ fontWeight: 600, color: "#0f172a", margin: "0 0 2px", fontSize: 14 }}>{lesson.title}</p>
+                    <p style={{ fontSize: 12.5, color: "#64748b", margin: 0, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                      <span>{lesson.contentType}</span>
+                      <span>·</span>
+                      <span>{lesson.durationMins ?? 5} min</span>
+                      {lesson.contentUrl && (
+                        <>
+                          <span>·</span>
+                          <a href={lesson.contentUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#153b65", fontWeight: 600, textDecoration: "underline" }}>Open content</a>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                  {!enrolled && (
+                    <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "6px 14px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit" }}>
+                      Enroll
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        {!enrolled && (
+          <div style={{ marginTop: 20, padding: 20, background: "#eef2f7", borderRadius: 12, textAlign: "center" }}>
+            <p style={{ color: "#475569", fontSize: 14, margin: "0 0 12px" }}>Lesson content is hidden until you enroll.</p>
+            <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 14, padding: "10px 24px", borderRadius: 999, border: "none", cursor: "pointer" }}>
+              Enroll in "{course.title}"
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
