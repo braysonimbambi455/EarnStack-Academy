@@ -58,11 +58,11 @@ export default function Contact() {
 
   return (
     <div>
-      <section style={{ textAlign: "center", padding: "72px 20px 56px", background: "linear-gradient(135deg,#e9eef3,#f5f4f2)", borderBottom: "1px solid #e2e8f0" }}>
+      <section style={{ textAlign: "center", padding: "72px 20px 56px", background: "linear-gradient(135deg,#e9eef3,#f5f4f2)", borderBottom: "1px solid #e2e8f0" }} className="es-section-pad">
         <span style={{ display: "inline-block", background: "#fff", border: "1px solid #d8c5a2", color: "#153b65", fontWeight: 700, fontSize: 12, letterSpacing: 1.5, padding: "6px 14px", borderRadius: 999, marginBottom: 20 }}>
           GET IN TOUCH
         </span>
-        <h1 style={{ fontSize: 48, fontWeight: 900, margin: 0, background: "linear-gradient(90deg,#153b65,#1d5da0)", WebkitBackgroundClip: "text", color: "transparent", letterSpacing: "-1.5px" }}>
+        <h1 style={{ fontSize: 48, fontWeight: 900, margin: 0, background: "linear-gradient(90deg,#153b65,#1d5da0)", WebkitBackgroundClip: "text", color: "transparent", letterSpacing: "-1.5px" }} className="es-h1">
           Contact Us
         </h1>
         <p style={{ color: "#475569", fontSize: 18, lineHeight: 1.6, maxWidth: 640, margin: "16px auto 0" }}>
@@ -70,9 +70,9 @@ export default function Contact() {
         </p>
       </section>
 
-      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "56px 20px 80px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 32, overflow: "hidden", boxShadow: "0 20px 40px rgba(15,23,42,0.08)" }}>
-          <div style={{ background: "#0a284e", color: "#fff", padding: "40px 36px" }}>
+      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "56px 20px 80px" }} className="es-section-pad">
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 32, overflow: "hidden", boxShadow: "0 20px 40px rgba(15,23,42,0.08)" }} className="es-grid-2">
+          <div style={{ background: "#0a284e", color: "#fff", padding: "32px 24px" }}>
             <h2 style={{ fontSize: 30, fontWeight: 800, lineHeight: 1.25, margin: "0 0 16px", letterSpacing: "-0.5px" }}>
               Let&apos;s talk<br />learning &amp; earning
             </h2>
@@ -115,7 +115,7 @@ export default function Contact() {
             <p style={{ fontSize: 13, color: "#94a3b8", marginTop: 12 }}>Fast replies on WhatsApp</p>
           </div>
 
-          <div style={{ padding: "40px 36px" }}>
+          <div style={{ padding: "32px 24px" }}>
             <h2 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: "0 0 8px", letterSpacing: "-0.5px" }}>Send a message</h2>
             <p style={{ color: "#64748b", fontSize: 15, margin: "0 0 28px" }}>Fill out the form and we&apos;ll get back to you by email.</p>
 

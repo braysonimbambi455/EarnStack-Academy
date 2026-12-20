@@ -105,9 +105,9 @@ export default async function Home() {
 
   return (
     <div>
-      <section style={{ textAlign: "center", padding: "80px 20px 0", background: "linear-gradient(135deg,#e9eef3,#f5f4f2)" }}>
+      <section style={{ textAlign: "center", padding: "80px 20px 0", background: "linear-gradient(135deg,#e9eef3,#f5f4f2)" }} className="es-section-pad">
         <div style={{ maxWidth: 860, margin: "0 auto" }}>
-          <h1 style={{ fontSize: "clamp(40px,7vw,64px)", fontWeight: 900, margin: 0, color: "#0a284e", letterSpacing: "-2px", lineHeight: 1.1 }}>
+          <h1 style={{ fontSize: "clamp(40px,7vw,64px)", fontWeight: 900, margin: 0, color: "#0a284e", letterSpacing: "-2px", lineHeight: 1.1 }} className="es-h1">
             Build Your Skills for Free.
           </h1>
           <p style={{ color: "#475569", fontSize: 20, lineHeight: 1.6, maxWidth: 680, margin: "20px auto 32px" }}>
@@ -128,11 +128,11 @@ export default async function Home() {
       </section>
 
       <section style={{ borderBottom: "1px solid #e2e8f0", background: "#fff" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", padding: "40px 20px", textAlign: "center" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", padding: "40px 20px", textAlign: "center" }} className="es-section-pad">
           <p style={{ color: "#475569", fontSize: 16, margin: "0 0 24px" }}>
             Learners are building skills in <strong style={{ color: "#0f172a" }}>{categories.join(" · ")}</strong>
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 24 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 24 }} className="es-grid-4">
             {stats.map((s) => (
               <div key={s.label}>
                 <p style={{ fontSize: 30, fontWeight: 800, color: "#153b65", margin: "0 0 4px" }}>{s.value}</p>
@@ -143,9 +143,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "64px 20px" }}>
-        <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 32px", letterSpacing: "-0.5px" }}>Why learn with EarnStack Academy:</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 24 }}>
+      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "64px 20px" }} className="es-section-pad">
+        <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 32px", letterSpacing: "-0.5px" }} className="es-h2">Why learn with EarnStack Academy:</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 24 }} className="es-grid-2">
           {features.map((f) => (
             <div key={f.title} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 28, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
               <FeatureIcon>{f.icon}</FeatureIcon>
@@ -156,12 +156,12 @@ export default async function Home() {
         </div>
       </section>
 
-      <section style={{ maxWidth: 1200, margin: "0 auto", padding: "0 20px 64px" }}>
+      <section style={{ maxWidth: 1200, margin: "0 auto", padding: "0 20px 64px" }} className="es-section-pad">
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 28 }}>
-          <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: 0, letterSpacing: "-0.5px" }}>Featured Courses</h2>
+          <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: 0, letterSpacing: "-0.5px" }} className="es-h2">Featured Courses</h2>
           <a href="/courses" style={{ color: "#153b65", fontWeight: 600, fontSize: 15, textDecoration: "none" }}>See all courses →</a>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 24 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 24 }} className="es-grid-2">
           {courses.slice(0, 3).map((c) => (
             <a key={c.id} href={`/courses/${c.slug}`} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 24, textDecoration: "none", color: "#0f172a", display: "block", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
               <span style={{ display: "inline-block", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12, padding: "4px 10px", borderRadius: 999, marginBottom: 14 }}>{c.category}</span>
@@ -174,8 +174,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <section style={{ maxWidth: 860, margin: "0 auto", padding: "0 20px 64px" }}>
-        <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 28px", letterSpacing: "-0.5px" }}>Frequently asked questions:</h2>
+      <section style={{ maxWidth: 860, margin: "0 auto", padding: "0 20px 64px" }} className="es-section-pad">
+        <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 28px", letterSpacing: "-0.5px" }} className="es-h2">Frequently asked questions:</h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {faqs.map((f) => (
             <details key={f.q} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: "4px 20px" }}>
@@ -186,9 +186,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <section style={{ maxWidth: 1000, margin: "0 auto", padding: "0 20px 80px" }}>
+      <section style={{ maxWidth: 1000, margin: "0 auto", padding: "0 20px 80px" }} className="es-section-pad">
         <div style={{ background: "linear-gradient(135deg,#0a284e,#1d5da0)", color: "#fff", textAlign: "center", padding: "56px 24px", borderRadius: 32 }}>
-          <h2 style={{ fontSize: 36, fontWeight: 800, margin: "0 0 16px", letterSpacing: "-0.5px" }}>Happy learning!</h2>
+          <h2 style={{ fontSize: 36, fontWeight: 800, margin: "0 0 16px", letterSpacing: "-0.5px" }} className="es-h1">Happy learning!</h2>
           <p style={{ fontSize: 17, lineHeight: 1.6, opacity: 0.95, margin: "0 auto 28px", maxWidth: 600 }}>
             Learn real-world skills, build, and earn — with courses that are 100% free.
           </p>

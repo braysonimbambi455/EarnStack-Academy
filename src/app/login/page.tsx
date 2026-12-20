@@ -39,7 +39,7 @@ export default function Login() {
     }
   }
   return (
-    <div style={{ maxWidth: 420, margin: "60px auto", padding: 32, background: "#fff", borderRadius: 16, border: "1px solid #e2e8f0", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+    <div style={{ maxWidth: 420, margin: "40px auto", padding: "24px 16px", background: "#fff", borderRadius: 16, border: "1px solid #e2e8f0", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }} className="es-form-card">
       <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: "0 0 8px", letterSpacing: "-0.5px" }}>Log In</h1>
       <p style={{ color: "#64748b", fontSize: 14, margin: "0 0 24px" }}>Welcome back to EarnStack Academy.</p>
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>

@@ -17,7 +17,7 @@ export default async function CoursesPage() {
   }));
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 20px" }}>
+    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "32px 20px" }} className="es-section-pad">
       <h1 style={{ fontSize: 36, fontWeight: 800, marginBottom: 8, color: "#0f172a" }}>All Courses (Free)</h1>
       <p style={{ color: "#64748b", marginBottom: 24 }}>Learn real-world skills at no cost.</p>
       <CourseExplorer courses={courses} />

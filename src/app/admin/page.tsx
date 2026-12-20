@@ -462,8 +462,8 @@ export default function AdminPage() {
   const categories = [...new Set(courses.map((c) => c.category))];
 
   return (
-    <div style={{ paddingBottom: 72 }}>
-      <section style={{ background: "linear-gradient(135deg,#0a284e,#1d5da0)", color: "#fff", padding: "36px 20px 64px" }}>
+    <div style={{ paddingBottom: 72 }} className="es-section-pad">
+      <section style={{ background: "linear-gradient(135deg,#0a284e,#1d5da0)", color: "#fff", padding: "36px 20px 64px" }} className="es-section-pad">
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <a href="/dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 13.5, padding: "8px 16px", borderRadius: 999, textDecoration: "none", marginBottom: 20 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -479,7 +479,7 @@ export default function AdminPage() {
       </section>
 
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 20px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16, marginTop: -40, position: "relative", zIndex: 1, marginBottom: 32 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16, marginTop: -40, position: "relative", zIndex: 1, marginBottom: 32 }} className="es-stats-grid">
           {[
             { value: `${totals.courses}`, label: "Total courses" },
             { value: `${totals.enrollments}`, label: "Total enrollments" },
@@ -492,7 +492,7 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: 24, alignItems: "start", marginBottom: 28 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: 24, alignItems: "start", marginBottom: 28 }} className="es-grid-2">
           <section style={{ ...cardStyle, padding: 28 }}>
             <h2 style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", margin: "0 0 6px" }}>Create a Course</h2>
             <p style={{ fontSize: 13.5, color: "#64748b", margin: "0 0 20px" }}>New courses appear instantly on the home, courses and dashboard pages. The URL slug is generated from the title.</p>
@@ -553,14 +553,14 @@ export default function AdminPage() {
                       {c.category} · /{c.slug} · {c.price > 0 ? `$${c.price}` : "Free"} · {c.enrollmentsCount} enrolled
                     </p>
                   </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", flexShrink: 0 }}>
-                    <button onClick={() => viewLearners(c)} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 13, padding: "8px 14px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }} className="es-flex-col-mobile">
+                    <button onClick={() => viewLearners(c)} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 13, padding: "8px 14px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit", width: "100%" }} className="es-btn">
                       View Learners
                     </button>
-                    <button onClick={() => buildContent(c)} style={{ background: "#fff", color: "#cba96d", border: "1px solid #e6dbc5", fontWeight: 700, fontSize: 13, padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}>
+                    <button onClick={() => buildContent(c)} style={{ background: "#fff", color: "#cba96d", border: "1px solid #e6dbc5", fontWeight: 700, fontSize: 13, padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", width: "100%" }} className="es-btn">
                       Build Content
                     </button>
-                    <button onClick={() => deleteCourse(c)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 13, padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}>
+                    <button onClick={() => deleteCourse(c)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 13, padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", width: "100%" }} className="es-btn">
                       Delete
                     </button>
                   </div>
@@ -584,15 +584,17 @@ export default function AdminPage() {
                 <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>{selected.title}</span>
                 <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 600, padding: "2px 8px", background: "#e9eef3", borderRadius: 999 }}>#{selected.id}</span>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: 8, flexDirection: "column" }} className="es-flex-col-mobile">
                 <button
                   onClick={() => setTab("learners")}
-                  style={{ background: tab === "learners" ? "#153b65" : "transparent", color: tab === "learners" ? "#fff" : "#475569", border: tab === "learners" ? "none" : "1px solid #e2e8f0", fontWeight: 700, fontSize: 13, padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}>
+                  style={{ background: tab === "learners" ? "#153b65" : "transparent", color: tab === "learners" ? "#fff" : "#475569", border: tab === "learners" ? "none" : "1px solid #e2e8f0", fontWeight: 700, fontSize: 13, padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", width: "100%", marginBottom: 6 }} className="es-btn"
+                >
                   Learners
                 </button>
                 <button
                   onClick={() => setTab("content")}
-                  style={{ background: tab === "content" ? "#153b65" : "transparent", color: tab === "content" ? "#fff" : "#475569", border: tab === "content" ? "none" : "1px solid #e2e8f0", fontWeight: 700, fontSize: 13, padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}>
+                  style={{ background: tab === "content" ? "#153b65" : "transparent", color: tab === "content" ? "#fff" : "#475569", border: tab === "content" ? "none" : "1px solid #e2e8f0", fontWeight: 700, fontSize: 13, padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", width: "100%" }} className="es-btn"
+                >
                   Course Content
                 </button>
               </div>
@@ -644,16 +646,16 @@ export default function AdminPage() {
 
                 <div style={{ ...cardStyle, padding: 20, marginBottom: 20 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", margin: "0 0 12px" }}>Add Module</h3>
-                  <form onSubmit={(e) => { e.preventDefault(); createModule(); }} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 10, alignItems: "end" }}>
+                  <form onSubmit={(e) => { e.preventDefault(); createModule(); }} style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "stretch" }}>
                     <div>
                       <label style={labelStyle}>Module Title</label>
                       <input required placeholder="e.g. Getting Started" value={newModuleTitle} onChange={(e) => setNewModuleTitle(e.target.value)} style={inputStyle} />
                     </div>
-                    <div style={{ width: 120 }}>
+                    <div style={{ width: "100%" }}>
                       <label style={labelStyle}>Order</label>
                       <input type="number" min="0" step="1" value={newModuleOrder} onChange={(e) => setNewModuleOrder(e.target.value)} style={inputStyle} />
                     </div>
-                    <button type="submit" disabled={creatingModule || !newModuleTitle.trim()} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 14, padding: "12px 20px", borderRadius: 999, border: "none", cursor: creatingModule ? "wait" : "pointer", fontFamily: "inherit" }}>
+                    <button type="submit" disabled={creatingModule || !newModuleTitle.trim()} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 14, padding: "12px 20px", borderRadius: 999, border: "none", cursor: creatingModule ? "wait" : "pointer", fontFamily: "inherit", width: "100%" }} className="es-btn">
                       {creatingModule ? "Adding…" : "Add Module"}
                     </button>
                   </form>
@@ -691,12 +693,12 @@ export default function AdminPage() {
                         </div>
 
                         <div style={{ marginTop: 8, paddingLeft: 20, borderLeft: "3px solid #e9eef3", display: "flex", flexDirection: "column", gap: 8 }}>
-                          <form onSubmit={(e) => { e.preventDefault(); createLesson(m.id); }} style={{ display: "grid", gridTemplateColumns: "1fr 160px 120px auto", gap: 8, alignItems: "end" }}>
+                          <form onSubmit={(e) => { e.preventDefault(); createLesson(m.id); }} style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "stretch" }}>
                             <div>
                               <label style={{ ...labelStyle, fontSize: 12.5 }}>Lesson Title</label>
                               <input required placeholder="Lesson title" value={newLessonTitle} onChange={(e) => setNewLessonTitle(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
                             </div>
-                            <div style={{ width: 140 }}>
+                            <div style={{ width: "100%" }}>
                               <label style={{ ...labelStyle, fontSize: 12.5 }}>Type</label>
                               <select value={newLessonContentType} onChange={(e) => setNewLessonContentType(e.target.value)} style={{ ...inputStyle, fontSize: 13 }}>
                                 <option value="video">Video</option>
@@ -704,11 +706,11 @@ export default function AdminPage() {
                                 <option value="quiz">Quiz</option>
                               </select>
                             </div>
-                            <div>
+                            <div style={{ width: "100%" }}>
                               <label style={{ ...labelStyle, fontSize: 12.5 }}>URL</label>
                               <input placeholder="https://…" value={newLessonContentUrl} onChange={(e) => setNewLessonContentUrl(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
                             </div>
-                            <button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 13, padding: "0 16px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap" }}>
+                            <button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 13, padding: "0 16px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap", width: "100%" }} className="es-btn">
                               {creatingLesson ? "Adding…" : "Add Lesson"}
                             </button>
                           </form>
@@ -740,24 +742,24 @@ export default function AdminPage() {
                                     )}
                                     <span style={{ fontSize: 11.5, color: "#94a3b8", fontWeight: 600, marginLeft: 8 }}>{l.durationMins ?? 5} min</span>
                                   </div>
-                                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                                  <div style={{ display: "flex", gap: 6, flexDirection: "column", alignItems: "flex-start" }} className="es-flex-col-mobile">
                                     {editingLessonId === l.id ? (
-                                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                        <input value={editLessonTitle || l.title} onChange={(e) => setEditLessonTitle(e.target.value)} style={{ ...inputStyle, width: 170, fontSize: 12.5 }} />
-                                        <input value={editLessonContentUrl || (l.contentUrl || "")} onChange={(e) => setEditLessonContentUrl(e.target.value)} placeholder="URL" style={{ ...inputStyle, width: 150, fontSize: 12.5 }} />
-                                        <select value={editLessonContentType || l.contentType} onChange={(e) => setEditLessonContentType(e.target.value)} style={{ ...inputStyle, width: 100, fontSize: 12.5 }}>
+                                      <div style={{ display: "flex", gap: 6, alignItems: "center", flexDirection: "column", width: "100%" }}>
+                                        <input value={editLessonTitle || l.title} onChange={(e) => setEditLessonTitle(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
+                                        <input value={editLessonContentUrl || (l.contentUrl || "")} onChange={(e) => setEditLessonContentUrl(e.target.value)} placeholder="URL" style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
+                                        <select value={editLessonContentType || l.contentType} onChange={(e) => setEditLessonContentType(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }}>
                                           <option value="video">Video</option>
                                           <option value="document">Document</option>
                                           <option value="quiz">Quiz</option>
                                         </select>
-                                        <input type="number" min="0" step="1" value={editLessonDuration || l.durationMins || 5} onChange={(e) => setEditLessonDuration(e.target.value)} style={{ ...inputStyle, width: 70, fontSize: 12.5 }} />
-                                        <button onClick={() => updateLesson(l.id)} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, border: "none", cursor: "pointer" }}>Save</button>
-                                        <button onClick={() => { setEditingLessonId(null); setEditLessonTitle(""); setEditLessonContentUrl(""); setEditLessonContentType("video"); setEditLessonDuration("5"); }} style={{ background: "#fff", color: "#64748b", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, cursor: "pointer" }}>Cancel</button>
+                                        <input type="number" min="0" step="1" value={editLessonDuration || l.durationMins || 5} onChange={(e) => setEditLessonDuration(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
+                                        <button onClick={() => updateLesson(l.id)} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, border: "none", cursor: "pointer", width: "100%" }} className="es-btn">Save</button>
+                                        <button onClick={() => { setEditingLessonId(null); setEditLessonTitle(""); setEditLessonContentUrl(""); setEditLessonContentType("video"); setEditLessonDuration("5"); }} style={{ background: "#fff", color: "#64748b", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, cursor: "pointer", width: "100%" }} className="es-btn">Cancel</button>
                                       </div>
                                     ) : (
-                                      <div style={{ display: "flex", gap: 6 }}>
-                                        <button onClick={() => { setEditingLessonId(l.id); setEditLessonTitle(l.title); setEditLessonContentUrl(l.contentUrl || ""); setEditLessonContentType(l.contentType); setEditLessonDuration(String(l.durationMins || 5)); }} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, border: "none", cursor: "pointer" }}>Edit</button>
-                                        <button onClick={() => deleteLesson(l.id, l.title)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, cursor: "pointer" }}>Delete</button>
+                                      <div style={{ display: "flex", gap: 6, flexDirection: "column" }} className="es-flex-col-mobile">
+                                        <button onClick={() => { setEditingLessonId(l.id); setEditLessonTitle(l.title); setEditLessonContentUrl(l.contentUrl || ""); setEditLessonContentType(l.contentType); setEditLessonDuration(String(l.durationMins || 5)); }} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, border: "none", cursor: "pointer", width: "100%" }} className="es-btn">Edit</button>
+                                        <button onClick={() => deleteLesson(l.id, l.title)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, cursor: "pointer", width: "100%" }} className="es-btn">Delete</button>
                                       </div>
                                     )}
                                   </div>

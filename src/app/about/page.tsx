@@ -9,8 +9,8 @@ export default async function About() {
 
   return (
     <div>
-      <section style={{ textAlign: "center", padding: "64px 20px 48px", background: "linear-gradient(135deg,#f5f4f2,#e9eef3)", borderBottom: "1px solid #e2e8f0" }}>
-        <h1 style={{ fontSize: 44, fontWeight: 800, margin: "0 0 12px", letterSpacing: "-1px", background: "linear-gradient(90deg,#0a284e,#1d5da0)", WebkitBackgroundClip: "text", color: "transparent" }}>
+      <section style={{ textAlign: "center", padding: "64px 20px 48px", background: "linear-gradient(135deg,#f5f4f2,#e9eef3)", borderBottom: "1px solid #e2e8f0" }} className="es-section-pad">
+        <h1 style={{ fontSize: 44, fontWeight: 800, margin: "0 0 12px", letterSpacing: "-1px", background: "linear-gradient(90deg,#0a284e,#1d5da0)", WebkitBackgroundClip: "text", color: "transparent" }} className="es-h1">
           About EarnStack Academy
         </h1>
         <p style={{ color: "#475569", fontSize: 18, lineHeight: 1.6, maxWidth: 700, margin: "0 auto" }}>
@@ -19,7 +19,7 @@ export default async function About() {
       </section>
 
       <section style={{ background: "#eef1f3", padding: "48px 0" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 20px", display: "flex", flexWrap: "wrap", gap: 32, alignItems: "center" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 20px", display: "flex", flexWrap: "wrap", gap: 32, alignItems: "center", flexDirection: "column" }} className="es-section-pad es-flex-col-mobile">
           <div style={{ flex: "1 1 340px", minWidth: 0 }}>
             <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 16px", letterSpacing: "-0.5px" }}>Who We Are</h2>
             <p style={{ color: "#334155", fontSize: 16, lineHeight: 1.7, margin: "0 0 16px" }}>
@@ -50,9 +50,9 @@ export default async function About() {
         </div>
       </section>
 
-      <section style={{ maxWidth: 1000, margin: "48px auto", padding: "0 20px" }}>
+      <section style={{ maxWidth: 1000, margin: "48px auto", padding: "0 20px" }} className="es-section-pad">
         <div style={{ background: "linear-gradient(135deg,#0a284e,#1d5da0)", color: "#fff", textAlign: "center", padding: "48px 24px", borderRadius: 32 }}>
-          <h2 style={{ fontSize: 32, fontWeight: 800, margin: "0 0 16px", letterSpacing: "-0.5px" }}>Let&apos;s build something great together</h2>
+          <h2 style={{ fontSize: 32, fontWeight: 800, margin: "0 0 16px", letterSpacing: "-0.5px" }} className="es-h2">Let&apos;s build something great together</h2>
           <p style={{ fontSize: 16, lineHeight: 1.6, opacity: 0.95, margin: "0 auto 24px", maxWidth: 640 }}>
             Whether you are starting your first course or ready to earn with your skills — we&apos;re here to help.
           </p>

@@ -166,7 +166,7 @@ export default function Dashboard() {
       <h3 style={{ fontWeight: 700, margin: 0, color: "#0f172a", fontSize: 17 }}>{c.title}</h3>
       <p style={{ margin: 0, color: "#64748b", fontSize: 13.5, lineHeight: 1.55 }}>{c.tagline}</p>
       <p style={{ margin: 0, color: "#94a3b8", fontSize: 12.5 }}>★ {c.rating} · {c.students.toLocaleString("en-US")} students</p>
-      <div style={{ marginTop: "auto", paddingTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+      <div style={{ marginTop: "auto", paddingTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         {enrolledFlag ? (
           <>
             <span style={{ background: "#153b65", color: "#fff", fontSize: 12.5, fontWeight: 700, padding: "5px 12px", borderRadius: 999 }}>Enrolled</span>
@@ -175,7 +175,7 @@ export default function Dashboard() {
         ) : (
           <>
             <span style={{ color: "#8a6d2f", fontWeight: 800, fontSize: 13 }}>{c.price > 0 ? `$${c.price}` : "FREE"}</span>
-            <button onClick={() => enroll(c.slug)} style={{ background: "#153b65", color: "#fff", fontWeight: 600, padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5 }}>
+            <button onClick={() => enroll(c.slug)} style={{ background: "#153b65", color: "#fff", fontWeight: 600, padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, flex: 1 }} className="es-btn">
               Enroll (Free)
             </button>
           </>
@@ -185,37 +185,37 @@ export default function Dashboard() {
   );
 
   return (
-    <div style={{ paddingBottom: 72 }}>
+    <div style={{ paddingBottom: 72 }} className="es-section-pad">
       <section style={{ background: "linear-gradient(135deg,#0a284e,#1d5da0)", color: "#fff", padding: "40px 20px 76px" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 20, minWidth: 0 }}>
               {avatarSrc ? (
-                <img src={avatarSrc} alt={displayName} style={{ width: 92, height: 92, borderRadius: "50%", objectFit: "cover", display: "block", border: "3px solid #cba96d", flexShrink: 0 }} />
+                <img src={avatarSrc} alt={displayName} style={{ width: 92, height: 92, borderRadius: "50%", objectFit: "cover", display: "block", border: "3px solid #cba96d", flexShrink: 0 }} className="es-dash-avatar" />
               ) : (
-                <span style={{ width: 92, height: 92, borderRadius: "50%", background: "#cba96d", color: "#0a284e", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 34, border: "3px solid rgba(255,255,255,0.35)", flexShrink: 0 }}>
+                <span style={{ width: 92, height: 92, borderRadius: "50%", background: "#cba96d", color: "#0a284e", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 34, border: "3px solid rgba(255,255,255,0.35)", flexShrink: 0 }} className="es-dash-avatar">
                   {initials(displayName)}
                 </span>
               )}
               <div style={{ minWidth: 0 }}>
                 <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 2, color: "#cba96d", margin: "0 0 6px" }}>MY DASHBOARD</p>
-                <h1 style={{ fontSize: 32, fontWeight: 800, margin: "0 0 6px", letterSpacing: "-0.5px" }}>Welcome back, {firstName}</h1>
+                <h1 style={{ fontSize: 32, fontWeight: 800, margin: "0 0 6px", letterSpacing: "-0.5px" }} className="es-h1">Welcome back, {firstName}</h1>
                 <p style={{ fontSize: 14.5, color: "#cbd5e1", margin: 0 }}>
                   {profile?.username ? `@${profile.username}` : email || profile?.email}
                   {profile?.country ? ` · ${profile.country}` : ""}
                 </p>
               </div>
             </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <a href="/profile" style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none" }}>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", flexDirection: "column", alignItems: "flex-start" }} className="es-flex-col-mobile">
+              <a href="/profile" style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none", width: "100%" }} className="es-btn">
                 Edit Profile
               </a>
               {isAdmin && (
-                <a href="/admin" style={{ background: "#fff", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none" }}>
+                <a href="/admin" style={{ background: "#fff", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none", width: "100%", marginTop: 8 }} className="es-btn">
                   Admin Panel
                 </a>
               )}
-              <button onClick={logout} style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.55)", fontWeight: 600, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}>
+              <button onClick={logout} style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.55)", fontWeight: 600, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", width: "100%", marginTop: 8 }} className="es-btn">
                 Logout
               </button>
             </div>
@@ -249,7 +249,7 @@ export default function Dashboard() {
       </section>
 
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 20px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16, marginTop: -48, position: "relative", zIndex: 1, marginBottom: 40 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16, marginTop: -48, position: "relative", zIndex: 1, marginBottom: 40 }} className="es-stats-grid">
           {stats.map((s) => (
             <div key={s.label} style={{ ...cardStyle, padding: "20px 16px", textAlign: "center", boxShadow: "0 12px 28px rgba(15,23,42,0.12)" }}>
               <p style={{ fontSize: 26, fontWeight: 800, color: "#153b65", margin: "0 0 4px" }}>{s.value}</p>
@@ -258,12 +258,12 @@ export default function Dashboard() {
           ))}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }}>My Courses</h2>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }} className="es-h2">My Courses</h2>
           <span style={{ fontSize: 13, fontWeight: 600, color: "#153b65", background: "#e9eef3", padding: "4px 12px", borderRadius: 999 }}>{enrolledCourses.length} enrolled</span>
         </div>
         {enrolledCourses.length ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 20, marginBottom: 44 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16, marginBottom: 44 }} className="es-course-card">
             {enrolledCourses.map((c) => courseCard(c, true))}
           </div>
         ) : (
@@ -273,12 +273,12 @@ export default function Dashboard() {
           </div>
         )}
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }}>Available Courses</h2>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }} className="es-h2">Available Courses</h2>
           <span style={{ fontSize: 13, fontWeight: 600, color: "#8a6d2f", background: "#f5f4f2", border: "1px solid #e6dbc5", padding: "4px 12px", borderRadius: 999 }}>{available.length} free</span>
         </div>
         {available.length ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }} className="es-course-card">
             {available.map((c) => courseCard(c, false))}
           </div>
         ) : (

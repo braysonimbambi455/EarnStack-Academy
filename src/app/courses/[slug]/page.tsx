@@ -134,14 +134,14 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
   }
 
   return (
-    <div style={{ maxWidth: 900, margin: "0 auto", padding: "40px 20px 80px" }}>
+    <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 20px 80px" }}>
       {course.coverImage && (
         <img src={course.coverImage} alt={course.title} style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 16, marginBottom: 20, background: "#e2e8f0" }} />
       )}
       <span style={{ display: "inline-block", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12.5, padding: "5px 12px", borderRadius: 999, marginBottom: 12 }}>
         {course.category}
       </span>
-      <h1 style={{ fontSize: 36, fontWeight: 800, color: "#0f172a", margin: "0 0 10px", letterSpacing: "-0.5px" }}>{course.title}</h1>
+      <h1 style={{ fontSize: "clamp(24px,8vw,36px)", fontWeight: 800, color: "#0f172a", margin: "0 0 10px", letterSpacing: "-0.5px" }} className="es-h1">{course.title}</h1>
       <p style={{ color: "#64748b", fontSize: 17, lineHeight: 1.6, marginBottom: 16 }}>{course.tagline}</p>
       <p style={{ color: "#94a3b8", fontSize: 14, marginBottom: 24 }}>★ {course.rating} · {course.students.toLocaleString("en-US")} students · {course.level || "Beginner"}</p>
 
@@ -167,12 +167,12 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
       )}
 
       {!enrolled && (
-        <div style={{ marginBottom: 30, padding: 24, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, textAlign: "center" }}>
+        <div style={{ marginBottom: 30, padding: 20, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, textAlign: "center" }} className="es-card-pad">
           <p style={{ color: "#64748b", fontSize: 15, margin: "0 0 16px" }}>Enroll to access all lessons and course content.</p>
           <button
             onClick={enroll}
             disabled={enrolling}
-            style={{ display: "inline-block", background: "#153b65", color: "#fff", fontWeight: 600, fontSize: 15, padding: "12px 28px", borderRadius: 10, border: "none", cursor: enrolling ? "wait" : "pointer", fontFamily: "inherit", opacity: enrolling ? 0.7 : 1 }}
+            style={{ display: "inline-block", background: "#153b65", color: "#fff", fontWeight: 600, fontSize: 15, padding: "12px 28px", borderRadius: 10, border: "none", cursor: enrolling ? "wait" : "pointer", fontFamily: "inherit", opacity: enrolling ? 0.7 : 1, width: "100%" }} className="es-btn"
           >
             {enrolling ? "Enrolling..." : `Enroll Now ${course.price > 0 ? `$${course.price}` : "(Free)"}`}
           </button>
@@ -194,10 +194,10 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
               <span style={{ fontSize: 13, fontWeight: 800, color: "#153b65" }}>Module {module.order}</span>
               <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 600 }}>{module.lessons.length} lesson{module.lessons.length === 1 ? "" : "s"}</span>
             </div>
-            <h3 style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", margin: "0 0 12px" }}>{module.title}</h3>
+            <h3 style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", margin: "0 0 12px" }} className="es-h2">{module.title}</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {module.lessons.map((lesson: any) => (
-                <div key={lesson.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", background: "#f8fafc", borderRadius: 12, border: enrolled ? "none" : "1px dashed #cbd5e1" }}>
+                <div key={lesson.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", background: "#f8fafc", borderRadius: 12, border: enrolled ? "none" : "1px dashed #cbd5e1" }} className="es-lesson-row">
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
                     {lessonIcon(lesson.contentType)}
                     <span style={{ fontSize: 12.5, color: "#94a3b8", fontWeight: 600, minWidth: 20, textAlign: "center" }}>{lesson.order}</span>
@@ -227,9 +227,9 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
           </div>
         ))}
         {!enrolled && (
-          <div style={{ marginTop: 20, padding: 20, background: "#eef2f7", borderRadius: 12, textAlign: "center" }}>
+          <div style={{ marginTop: 20, padding: 20, background: "#eef2f7", borderRadius: 12, textAlign: "center" }} className="es-card-pad">
             <p style={{ color: "#475569", fontSize: 14, margin: "0 0 12px" }}>Lesson content is hidden until you enroll.</p>
-            <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 14, padding: "10px 24px", borderRadius: 999, border: "none", cursor: "pointer" }}>
+            <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 14, padding: "10px 24px", borderRadius: 999, border: "none", cursor: "pointer", width: "100%" }} className="es-btn">
               Enroll in "{course.title}"
             </button>
           </div>
