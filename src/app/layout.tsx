@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 border-bottom: 1px solid rgba(71,85,105,0.12) !important;
               }
               .es-hamburger {
-                display: none !important;
+                display: flex !important;
                 flex-direction: column !important;
                 gap: 5px !important;
                 background: none !important;
