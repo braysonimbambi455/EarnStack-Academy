@@ -14,16 +14,18 @@ export default function Navbar() {
           <img src="/logo.jpg" alt="EarnStack Academy logo" style={{ height: 72, width: "auto", display: "block", borderRadius: 8 }} className="es-logo" />
           <span style={{ fontWeight: 800, fontSize: 22, color: "#153b65", letterSpacing: "-0.5px" }} className="es-brand">EarnStack Academy</span>
         </a>
-        <button onClick={toggleMenu} className="es-hamburger" aria-label="Toggle menu" aria-expanded={menuOpen}>
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-        <div className={`es-nav-links ${menuOpen ? "es-open" : ""}`} style={{ display: "flex", gap: 20, fontSize: 14, fontWeight: 500 }}>
-          {["Courses:/courses","About:/about","Contact:/contact","Dashboard:/dashboard","Sign Up:/signup","Log In:/login"].map((x) => {
-            const [label, href] = x.split(":");
-            return <a key={href} href={href} onClick={closeMenu} style={{ color: "#475569", textDecoration: "none" }}>{label}</a>;
-          })}
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button onClick={toggleMenu} className="es-hamburger" aria-label="Toggle menu" aria-expanded={menuOpen}>
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div className={`es-nav-links ${menuOpen ? "es-open" : ""}`} style={{ display: "flex", gap: 20, fontSize: 14, fontWeight: 500 }}>
+            {["Courses:/courses","About:/about","Contact:/contact","Dashboard:/dashboard","Sign Up:/signup","Log In:/login"].map((x) => {
+              const [label, href] = x.split(":");
+              return <a key={href} href={href} onClick={closeMenu} style={{ color: "#475569", textDecoration: "none" }}>{label}</a>;
+            })}
+          </div>
         </div>
       </div>
     </nav>
