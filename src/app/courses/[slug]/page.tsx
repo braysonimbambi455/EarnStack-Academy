@@ -62,6 +62,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
   const [loading, setLoading] = useState(true);
   const [enrollMsg, setEnrollMsg] = useState("");
   const [enrolling, setEnrolling] = useState(false);
+  const [unenrolling, setUnenrolling] = useState(false);
 
   useEffect(() => {
     const email = localStorage.getItem("email") || "";
@@ -121,6 +122,36 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
     }
   }
 
+  async function unenroll() {
+    if (!window.confirm(`Unenroll from "${course.title}"? You will lose access to its lessons.`)) return;
+    const email = localStorage.getItem("email") || "";
+    setUnenrolling(true);
+    setEnrollMsg("");
+    try {
+      const r = await fetch(`/api/enrollments?email=${encodeURIComponent(email)}&slug=${encodeURIComponent(params.slug)}`, {
+        method: "DELETE",
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) {
+        setEnrolled(false);
+        if (course) {
+          setCourse({
+            ...course,
+            students: Math.max(0, course.students - 1),
+          });
+        }
+        const current: string[] = JSON.parse(localStorage.getItem("enrolled") || "[]");
+        localStorage.setItem("enrolled", JSON.stringify(current.filter((s) => s !== params.slug)));
+      } else {
+        setEnrollMsg(d.error || "Something went wrong. Please try again.");
+      }
+    } catch {
+      setEnrollMsg("Could not reach the server. Please try again.");
+    } finally {
+      setUnenrolling(false);
+    }
+  }
+
   if (loading) {
     return (
       <div style={{ maxWidth: 800, margin: "0 auto", padding: "64px 20px", color: "#64748b", fontSize: 15, textAlign: "center" }}>
@@ -163,6 +194,19 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
         <div style={{ marginBottom: 24 }}>
           <p style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", margin: "0 0 6px" }}>Requirements</p>
           <p style={{ color: "#475569", fontSize: 15, lineHeight: 1.7, margin: 0 }}>{course.requirements}</p>
+        </div>
+      )}
+
+      {enrolled && (
+        <div style={{ marginBottom: 30, padding: 20, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, textAlign: "center" }} className="es-card-pad">
+          <p style={{ color: "#64748b", fontSize: 15, margin: "0 0 16px" }}>You are enrolled in this course.</p>
+          <button
+            onClick={unenroll}
+            disabled={unenrolling}
+            style={{ display: "inline-block", background: "transparent", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 600, fontSize: 15, padding: "12px 28px", borderRadius: 10, cursor: unenrolling ? "wait" : "pointer", fontFamily: "inherit", opacity: unenrolling ? 0.7 : 1 }} className="es-btn"
+          >
+            {unenrolling ? "Unenrolling..." : "Unenroll from Course"}
+          </button>
         </div>
       )}
 

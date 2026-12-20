@@ -136,6 +136,19 @@ export default function Dashboard() {
     }
   }
 
+  async function unenroll(slug: string) {
+    if (!window.confirm(`Unenroll from this course? You will lose access to its lessons.`)) return;
+    const next = enrolled.filter((s) => s !== slug);
+    setEnrolled(next);
+    localStorage.setItem("enrolled", JSON.stringify(next));
+    if (email) {
+      await fetch(`/api/enrollments?email=${encodeURIComponent(email)}&slug=${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+      }).catch(() => null);
+      setCourses((prev) => prev.map((c) => (c.slug === slug ? { ...c, students: Math.max(0, c.students - 1) } : c)));
+    }
+  }
+
   if (!user) return null;
 
   const enrolledCourses = courses.filter((c) => enrolled.includes(c.slug));
@@ -170,6 +183,9 @@ export default function Dashboard() {
         {enrolledFlag ? (
           <>
             <span style={{ background: "#153b65", color: "#fff", fontSize: 12.5, fontWeight: 700, padding: "5px 12px", borderRadius: 999 }}>Enrolled</span>
+            <button onClick={() => unenroll(c.slug)} style={{ background: "transparent", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 600, padding: "5px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5 }}>
+              Unenroll
+            </button>
             <a href={`/courses/${c.slug}`} style={{ color: "#153b65", fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}>Continue →</a>
           </>
         ) : (

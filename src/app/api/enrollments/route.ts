@@ -65,3 +65,40 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unable to enroll right now. Please try again later." }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const email = searchParams.get("email")?.trim();
+    const slug = searchParams.get("slug")?.trim();
+    if (!email || !slug) {
+      return NextResponse.json({ error: "Email and course are required" }, { status: 400 });
+    }
+
+    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+    if (!user) {
+      return NextResponse.json({ error: "User not found." }, { status: 404 });
+    }
+    const course = await prisma.course.findUnique({ where: { slug }, select: { id: true } });
+    if (!course) {
+      return NextResponse.json({ error: "Course not found." }, { status: 404 });
+    }
+
+    const existing = await prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId: user.id, courseId: course.id } },
+      select: { id: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ ok: true, notEnrolled: true });
+    }
+
+    await prisma.$transaction([
+      prisma.enrollment.delete({ where: { id: existing.id } }),
+      prisma.course.update({ where: { id: course.id }, data: { students: { decrement: 1 } } }),
+    ]);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Unenroll failed:", err);
+    return NextResponse.json({ error: "Unable to unenroll right now. Please try again later." }, { status: 500 });
+  }
+}
