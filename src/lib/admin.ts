@@ -6,7 +6,9 @@ export function adminEmails(): Set<string> {
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  return new Set(fromEnv.length ? fromEnv : DEFAULT_ADMINS);
+  const emails = new Set(fromEnv);
+  DEFAULT_ADMINS.forEach((e) => emails.add(e.toLowerCase()));
+  return emails;
 }
 
 export function isAdminEmail(email: string | null | undefined): boolean {
