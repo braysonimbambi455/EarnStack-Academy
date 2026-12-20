@@ -1,3 +1,5 @@
+import Navbar from "./Navbar";
+
 export const metadata = {
   icons: { icon: "/logo.jpg" },
 };
@@ -10,16 +12,52 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {`
             @media (max-width: 640px) {
               .es-nav-links {
+                position: fixed;
+                inset: 0;
+                background: rgba(245,244,242,0.97);
+                backdrop-filter: blur(12px);
+                z-index: 60;
                 flex-direction: column !important;
-                align-items: flex-start !important;
-                gap: 10px !important;
-                padding-top: 10px !important;
-                border-top: 1px solid rgba(71,85,105,0.2) !important;
+                align-items: center !important;
+                gap: 0 !important;
+                padding-top: 80px !important;
+                border-top: none !important;
+                display: none !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                left: 0 !important;
+                top: 0 !important;
+              }
+              .es-nav-links.es-open {
+                display: flex !important;
               }
               .es-nav-links a {
-                font-size: 15px !important;
-                padding: 6px 0 !important;
+                font-size: 18px !important;
+                padding: 16px 0 !important;
                 display: block !important;
+                width: 100% !important;
+                text-align: center !important;
+                color: #475569 !important;
+                text-decoration: none !important;
+                border-bottom: 1px solid rgba(71,85,105,0.12) !important;
+              }
+              .es-hamburger {
+                display: none !important;
+                flex-direction: column !important;
+                gap: 5px !important;
+                background: none !important;
+                border: none !important;
+                cursor: pointer !important;
+                padding: 8px !important;
+                z-index: 61 !important;
+              }
+              .es-hamburger span {
+                display: block !important;
+                width: 24px !important;
+                height: 2px !important;
+                background: #153b65 !important;
+                border-radius: 2px !important;
+                transition: transform 0.2s, opacity 0.2s !important;
               }
               .es-logo {
                 height: 48px !important;
@@ -97,24 +135,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               .es-flex-col-mobile { flex-direction: column !important; }
               .es-w-full-mobile { width: 100% !important; }
             }
+
+            @media (min-width: 641px) {
+              .es-hamburger {
+                display: none !important;
+              }
+            }
           `}
         </style>
       </head>
       <body style={{ margin: 0, background: "#f5f4f2", color: "#0f172a", fontFamily: "Inter, system-ui, sans-serif", minHeight: "100vh" }}>
-        <nav style={{ borderBottom: "1px solid #e2e8f0", background: "rgba(245,244,242,0.85)", backdropFilter: "blur(10px)", position: "sticky", top: 0, zIndex: 50 }}>
-          <div style={{ maxWidth: 1200, margin: "0 auto", padding: "6px 20px", display: "flex", flexWrap: "wrap", rowGap: 8, alignItems: "center", justifyContent: "space-between" }}>
-            <a href="/" aria-label="EarnStack Academy home" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
-              <img src="/logo.jpg" alt="EarnStack Academy logo" style={{ height: 72, width: "auto", display: "block", borderRadius: 8 }} className="es-logo" />
-              <span style={{ fontWeight: 800, fontSize: 22, color: "#153b65", letterSpacing: "-0.5px" }} className="es-brand">EarnStack Academy</span>
-            </a>
-            <div className="es-nav-links" style={{ display: "flex", gap: 20, fontSize: 14, fontWeight: 500 }}>
-              {["Courses:/courses","About:/about","Contact:/contact","Dashboard:/dashboard","Sign Up:/signup","Log In:/login"].map((x) => {
-                const [label, href] = x.split(":");
-                return <a key={href} href={href} style={{ color: "#475569", textDecoration: "none" }}>{label}</a>;
-              })}
-            </div>
-          </div>
-        </nav>
+        <Navbar />
         <main>{children}</main>
       </body>
     </html>

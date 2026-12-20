@@ -7,14 +7,24 @@ export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 export async function withDbRetry<T>(fn: () => Promise<T>): Promise<T> {
-  try {
-    return await fn();
-  } catch (err) {
-    const code = (err as { code?: string })?.code;
-    if (code === "P1017" || code === "P1001" || code === "P1008") {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      return fn();
+  let lastErr: unknown;
+  const maxAttempts = 6;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      const code = (err as { code?: string })?.code;
+      const isDbUnreachable =
+        code === "P1017" || code === "P1001" || code === "P1008" ||
+        (err instanceof Error &&
+          /can't reach|connection|timeout|ECONNREFUSED|ETIMEDOUT/i.test(err.message));
+      if (isDbUnreachable && attempt < maxAttempts - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
+        continue;
+      }
+      throw err;
     }
-    throw err;
   }
+  throw lastErr;
 }
