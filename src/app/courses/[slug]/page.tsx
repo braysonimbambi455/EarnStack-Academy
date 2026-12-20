@@ -172,7 +172,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
           <button
             onClick={enroll}
             disabled={enrolling}
-            style={{ display: "inline-block", background: "#153b65", color: "#fff", fontWeight: 600, fontSize: 15, padding: "12px 28px", borderRadius: 10, border: "none", cursor: enrolling ? "wait" : "pointer", fontFamily: "inherit", opacity: enrolling ? 0.7 : 1, width: "100%" }} className="es-btn"
+            style={{ display: "inline-block", background: "#153b65", color: "#fff", fontWeight: 600, fontSize: 15, padding: "12px 28px", borderRadius: 10, border: "none", cursor: enrolling ? "wait" : "pointer", fontFamily: "inherit", opacity: enrolling ? 0.7 : 1 }} className="es-btn"
           >
             {enrolling ? "Enrolling..." : `Enroll Now ${course.price > 0 ? `$${course.price}` : "(Free)"}`}
           </button>
@@ -229,7 +229,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
         {!enrolled && (
           <div style={{ marginTop: 20, padding: 20, background: "#eef2f7", borderRadius: 12, textAlign: "center" }} className="es-card-pad">
             <p style={{ color: "#475569", fontSize: 14, margin: "0 0 12px" }}>Lesson content is hidden until you enroll.</p>
-            <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 14, padding: "10px 24px", borderRadius: 999, border: "none", cursor: "pointer", width: "100%" }} className="es-btn">
+            <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 14, padding: "10px 24px", borderRadius: 999, border: "none", cursor: "pointer" }} className="es-btn">
               Enroll in "{course.title}"
             </button>
           </div>

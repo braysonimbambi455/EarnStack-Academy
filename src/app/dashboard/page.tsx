@@ -206,16 +206,16 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", flexDirection: "column", alignItems: "flex-start" }} className="es-flex-col-mobile">
-              <a href="/profile" style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none", width: "100%" }} className="es-btn">
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", flexDirection: "row", alignItems: "flex-start" }} className="es-flex-col-mobile">
+              <a href="/profile" style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none" }} className="es-btn">
                 Edit Profile
               </a>
               {isAdmin && (
-                <a href="/admin" style={{ background: "#fff", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none", width: "100%", marginTop: 8 }} className="es-btn">
+                <a href="/admin" style={{ background: "#fff", color: "#0a284e", fontWeight: 700, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, textDecoration: "none", marginTop: 8 }} className="es-btn">
                   Admin Panel
                 </a>
               )}
-              <button onClick={logout} style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.55)", fontWeight: 600, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", width: "100%", marginTop: 8 }} className="es-btn">
+              <button onClick={logout} style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.55)", fontWeight: 600, fontSize: 14.5, padding: "11px 22px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", marginTop: 8 }} className="es-btn">
                 Logout
               </button>
             </div>
