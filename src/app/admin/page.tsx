@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useDb } from "@/components/db-provider";
 
 type AdminCourse = {
   id: number;
@@ -90,6 +91,7 @@ function initials(name: string) {
 
 export default function AdminPage() {
   const router = useRouter();
+  const { setDbHealth } = useDb();
   const [email, setEmail] = useState("");
   const [denied, setDenied] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -141,19 +143,25 @@ export default function AdminPage() {
   const [actionMsg, setActionMsg] = useState("");
 
   const loadCourses = useCallback(async (adminEmail: string) => {
-    const r = await fetch(`/api/admin/courses?email=${encodeURIComponent(adminEmail)}`);
-    const d = await r.json().catch(() => ({}));
-    if (r.status === 403) {
-      setDenied(true);
+    try {
+      const r = await fetch(`/api/admin/courses?email=${encodeURIComponent(adminEmail)}`);
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 403) {
+        setDenied(true);
+        setLoading(false);
+        return false;
+      }
+      if (d.ok) {
+        setCourses(d.courses);
+        setTotals(d.totals);
+      }
+      setLoading(false);
+      return !!d.ok;
+    } catch {
+      setDbHealth({ status: "down", message: "Unable to reach the database. Please try again." });
       setLoading(false);
       return false;
     }
-    if (d.ok) {
-      setCourses(d.courses);
-      setTotals(d.totals);
-    }
-    setLoading(false);
-    return !!d.ok;
   }, []);
 
   const loadModules = useCallback(async (courseId: number) => {

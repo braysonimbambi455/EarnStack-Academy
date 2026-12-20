@@ -1,4 +1,6 @@
 import Navbar from "./Navbar";
+import { DbProvider } from "@/components/db-provider";
+import { DbStatusBanner } from "@/components/db-status-banner";
 
 export const metadata = {
   icons: { icon: "/logo.jpg" },
@@ -145,8 +147,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </style>
       </head>
       <body style={{ margin: 0, background: "#f5f4f2", color: "#0f172a", fontFamily: "Inter, system-ui, sans-serif", minHeight: "100vh" }}>
-        <Navbar />
-        <main>{children}</main>
+        <DbProvider>
+          <DbStatusBanner />
+          <Navbar />
+          <main>{children}</main>
+        </DbProvider>
       </body>
     </html>
   );

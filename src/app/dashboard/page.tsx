@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useDb } from "@/components/db-provider";
 
 type CourseItem = {
   id: number;
@@ -50,6 +51,7 @@ const cardStyle: React.CSSProperties = {
 
 export default function Dashboard() {
   const router = useRouter();
+  const { setDbHealth } = useDb();
   const [user, setUser] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [enrolled, setEnrolled] = useState<string[]>([]);
@@ -66,32 +68,41 @@ export default function Dashboard() {
     setEnrolled(JSON.parse(localStorage.getItem("enrolled") || "[]"));
 
     if (e) {
+      const setDbOk = () => setDbHealth({ status: "ok", message: null });
+      const setDbDown = (msg: string) => setDbHealth({ status: "down", message: msg });
+
       fetch(`/api/profile?email=${encodeURIComponent(e)}`)
         .then((r) => r.json().catch(() => ({})))
         .then((d) => {
+          setDbOk();
           if (d.ok && d.profile) {
             setProfile(d.profile);
             localStorage.setItem("user", d.profile.fullName || d.profile.name);
             if (d.profile.profileImage) localStorage.setItem("avatar", d.profile.profileImage);
           }
         })
-        .catch(() => {});
+        .catch(() => setDbDown("Unable to reach the database. Please try again."));
 
       fetch("/api/courses")
         .then((r) => r.json().catch(() => ({})))
         .then((d) => {
+          setDbOk();
           if (d.ok && Array.isArray(d.courses)) setCourses(d.courses);
         })
-        .catch(() => {});
+        .catch(() => setDbDown("Unable to reach the database. Please try again."));
 
       fetch(`/api/admin/check?email=${encodeURIComponent(e)}`)
         .then((r) => r.json().catch(() => ({})))
-        .then((d) => setIsAdmin(!!d.isAdmin))
-        .catch(() => {});
+        .then((d) => {
+          setDbOk();
+          setIsAdmin(!!d.isAdmin);
+        })
+        .catch(() => setDbDown("Unable to reach the database. Please try again."));
 
       fetch(`/api/enrollments?email=${encodeURIComponent(e)}`)
         .then(async (r) => {
           const d = await r.json().catch(() => ({}));
+          setDbOk();
           if (!d.ok) return;
           let slugs: string[] = Array.isArray(d.slugs) ? d.slugs : [];
           const local: string[] = JSON.parse(localStorage.getItem("enrolled") || "[]");
@@ -111,7 +122,7 @@ export default function Dashboard() {
           localStorage.setItem("enrolled", JSON.stringify(slugs));
           setEnrolled(slugs);
         })
-        .catch(() => {});
+        .catch(() => setDbDown("Unable to reach the database. Please try again."));
     }
   }, [router]);
 
@@ -127,12 +138,18 @@ export default function Dashboard() {
     setEnrolled(next);
     localStorage.setItem("enrolled", JSON.stringify(next));
     if (email) {
-      await fetch("/api/enrollments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, slug }),
-      }).catch(() => null);
-      setCourses((prev) => prev.map((c) => (c.slug === slug ? { ...c, students: c.students + 1 } : c)));
+      try {
+        const r = await fetch("/api/enrollments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, slug }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!d.ok) throw new Error(d.error || "Enroll failed");
+        setCourses((prev) => prev.map((c) => (c.slug === slug ? { ...c, students: c.students + 1 } : c)));
+      } catch {
+        setDbHealth({ status: "down", message: "Unable to reach the database. Please try again." });
+      }
     }
   }
 
@@ -142,10 +159,16 @@ export default function Dashboard() {
     setEnrolled(next);
     localStorage.setItem("enrolled", JSON.stringify(next));
     if (email) {
-      await fetch(`/api/enrollments?email=${encodeURIComponent(email)}&slug=${encodeURIComponent(slug)}`, {
-        method: "DELETE",
-      }).catch(() => null);
-      setCourses((prev) => prev.map((c) => (c.slug === slug ? { ...c, students: Math.max(0, c.students - 1) } : c)));
+      try {
+        const r = await fetch(`/api/enrollments?email=${encodeURIComponent(email)}&slug=${encodeURIComponent(slug)}`, {
+          method: "DELETE",
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!d.ok) throw new Error(d.error || "Unenroll failed");
+        setCourses((prev) => prev.map((c) => (c.slug === slug ? { ...c, students: Math.max(0, c.students - 1) } : c)));
+      } catch {
+        setDbHealth({ status: "down", message: "Unable to reach the database. Please try again." });
+      }
     }
   }
 

@@ -49,7 +49,16 @@ const faqs = [
 ];
 
 export default async function Home() {
-  const courses = await getCourses();
+  let courses: any[] = [];
+  let dbError: string | null = null;
+
+  try {
+    const all = await getCourses();
+    courses = all;
+  } catch {
+    dbError = "The database is temporarily unavailable (it may be waking up). Please refresh in a few seconds.";
+  }
+
   const categories = [...new Set(courses.map((c) => c.category))];
 
   const stats = [
@@ -106,6 +115,17 @@ export default async function Home() {
 
   return (
     <div>
+      {dbError && (
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 20px", textAlign: "center" }} className="es-section-pad">
+          <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", padding: "32px 24px", borderRadius: 16, display: "inline-block" }}>
+            <p style={{ fontSize: 16, fontWeight: 600, margin: "0 0 12px" }}>Database is temporarily unavailable</p>
+            <p style={{ fontSize: 14, margin: "0 0 20px" }}>{dbError}</p>
+            <button onClick={() => window.location.reload()} style={{ background: "#153b65", color: "#fff", border: "none", padding: "10px 24px", borderRadius: 10, cursor: "pointer", fontWeight: 600, fontSize: 14 }}>
+              Try Again
+            </button>
+          </div>
+        </div>
+      )}
       <section style={{ textAlign: "center", padding: "80px 20px 0", background: "linear-gradient(135deg,#e9eef3,#f5f4f2)" }} className="es-section-pad">
         <div style={{ maxWidth: 860, margin: "0 auto" }}>
           <h1 style={{ fontSize: "clamp(40px,7vw,64px)", fontWeight: 900, margin: 0, color: "#0a284e", letterSpacing: "-2px", lineHeight: 1.1 }} className="es-h1">

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { notFound } from "next/navigation";
+import { useDb } from "@/components/db-provider";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -57,6 +58,7 @@ function lessonIcon(contentType: string) {
 
 export default function CourseDetail({ params }: { params: { slug: string } }) {
   const router = useRouter();
+  const { setDbHealth } = useDb();
   const [course, setCourse] = useState<any>(null);
   const [enrolled, setEnrolled] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -80,7 +82,9 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
           setEnrolled(false);
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        setDbHealth({ status: "down", message: "Unable to reach the database. Please try again." });
+      })
       .finally(() => setLoading(false));
   }, [params.slug]);
 
@@ -116,6 +120,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
         setEnrollMsg(d.error || "Something went wrong. Please try again.");
       }
     } catch {
+      setDbHealth({ status: "down", message: "Unable to reach the database. Please try again." });
       setEnrollMsg("Could not reach the server. Please try again.");
     } finally {
       setEnrolling(false);
@@ -146,6 +151,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
         setEnrollMsg(d.error || "Something went wrong. Please try again.");
       }
     } catch {
+      setDbHealth({ status: "down", message: "Unable to reach the database. Please try again." });
       setEnrollMsg("Could not reach the server. Please try again.");
     } finally {
       setUnenrolling(false);
