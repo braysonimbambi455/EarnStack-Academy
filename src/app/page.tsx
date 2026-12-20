@@ -1,4 +1,5 @@
 import { getCourses } from "@/lib/courses";
+import FeaturedCourses from "./FeaturedCourses";
 
 export const dynamic = "force-dynamic";
 
@@ -156,23 +157,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section style={{ maxWidth: 1200, margin: "0 auto", padding: "0 20px 64px" }} className="es-section-pad">
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 28 }}>
-          <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: 0, letterSpacing: "-0.5px" }} className="es-h2">Featured Courses</h2>
-          <a href="/courses" style={{ color: "#153b65", fontWeight: 600, fontSize: 15, textDecoration: "none" }}>See all courses →</a>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 24 }} className="es-grid-2">
-          {courses.slice(0, 3).map((c) => (
-            <a key={c.id} href={`/courses/${c.slug}`} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 24, textDecoration: "none", color: "#0f172a", display: "block", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
-              <span style={{ display: "inline-block", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12, padding: "4px 10px", borderRadius: 999, marginBottom: 14 }}>{c.category}</span>
-              <h3 style={{ fontWeight: 700, margin: "0 0 8px", fontSize: 19 }}>{c.title}</h3>
-              <p style={{ color: "#64748b", fontSize: 14, lineHeight: 1.6, margin: "0 0 16px" }}>{c.tagline}</p>
-              <p style={{ color: "#94a3b8", fontSize: 13, margin: "0 0 14px" }}>★ {c.rating} · {c.students.toLocaleString("en-US")} students</p>
-              <span style={{ color: "#153b65", fontWeight: 700, fontSize: 14 }}>FREE →</span>
-            </a>
-          ))}
-        </div>
-      </section>
+      <FeaturedCourses courses={courses.slice(0, 3)} />
 
       <section style={{ maxWidth: 860, margin: "0 auto", padding: "0 20px 64px" }} className="es-section-pad">
         <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 28px", letterSpacing: "-0.5px" }} className="es-h2">Frequently asked questions:</h2>
