@@ -565,10 +565,13 @@ if (d.ok) {
                           </div>
                           <div style={{ width: "100%" }}>
                             <label style={{ ...labelStyle, fontSize: 12.5 }}>Type</label>
-                            <select value={newLessonContentType} onChange={(e) => setNewLessonContentType(e.target.value)} style={{ ...inputStyle, fontSize: 13 }}>
+<select value={newLessonContentType} onChange={(e) => setNewLessonContentType(e.target.value)} style={{ ...inputStyle, fontSize: 13 }}>
                               <option value="video">Video</option>
                               <option value="document">Document</option>
                               <option value="text">Text Content</option>
+                              <option value="paragraph">Paragraph</option>
+                              <option value="image">Image</option>
+                              <option value="audio">Audio</option>
                               <option value="assignment">Assignment</option>
                               <option value="quiz">Quiz</option>
                             </select>
@@ -585,7 +588,7 @@ if (d.ok) {
                               />
                             </div>
                           )}
-                          {newLessonContentType === "quiz" && (
+{newLessonContentType === "quiz" && (
                             <div style={{ width: "100%" }}>
                               <label style={{ ...labelStyle, fontSize: 12.5 }}>Quiz Questions (JSON format)</label>
                               <textarea
@@ -598,8 +601,35 @@ if (d.ok) {
                               <p style={hintStyle}>Paste a JSON array of questions. Each question needs: question, options (array), answer (correct option).</p>
                             </div>
                           )}
+                          {newLessonContentType === "paragraph" && (
+                            <div style={{ width: "100%" }}>
+                              <label style={{ ...labelStyle, fontSize: 12.5 }}>Paragraph Content</label>
+                              <textarea
+                                placeholder="Write your paragraph here…"
+                                value={newLessonContent}
+                                onChange={(e) => setNewLessonContent(e.target.value)}
+                                rows={6}
+                                style={{ ...inputStyle, fontSize: 13, resize: "vertical", fontFamily: "inherit" }}
+                              />
+                              <p style={hintStyle}>This text will be displayed as a paragraph for students.</p>
+                            </div>
+                          )}
+                          {newLessonContentType === "image" && (
+                            <div style={{ width: "100%" }}>
+                              <label style={{ ...labelStyle, fontSize: 12.5 }}>Image URL</label>
+                              <input placeholder="https://…/image.jpg" value={newLessonContentUrl} onChange={(e) => setNewLessonContentUrl(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
+                              <p style={hintStyle}>Paste an image URL (jpg, png, gif, webp). You can also upload from your computer using the file picker on the student side.</p>
+                            </div>
+                          )}
+                          {newLessonContentType === "audio" && (
+                            <div style={{ width: "100%" }}>
+                              <label style={{ ...labelStyle, fontSize: 12.5 }}>Audio URL</label>
+                              <input placeholder="https://…/audio.mp3" value={newLessonContentUrl} onChange={(e) => setNewLessonContentUrl(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
+                              <p style={hintStyle}>Paste an audio file URL (mp3, wav, ogg).</p>
+                            </div>
+                          )}
                           <div style={{ width: "100%" }}>
-                            <label style={{ ...labelStyle, fontSize: 12.5 }}>URL (optional for text)</label>
+                            <label style={{ ...labelStyle, fontSize: 12.5 }}>URL (optional)</label>
                             <input placeholder="https://…" value={newLessonContentUrl} onChange={(e) => setNewLessonContentUrl(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
                           </div>
                           <button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 13, padding: "0 16px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap" }} className="es-btn">
@@ -629,13 +659,31 @@ if (d.ok) {
                                       <line x1="21" y1="14" x2="3" y2="14" />
                                       <line x1="17" y1="18" x2="3" y2="18" />
                                     </svg>
-                                  ) : l.contentType === "assignment" ? (
+) : l.contentType === "assignment" ? (
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                       <polyline points="14 2 14 8 20 8" />
                                       <line x1="16" y1="13" x2="8" y2="13" />
                                       <line x1="16" y1="17" x2="8" y2="17" />
                                       <polyline points="10 9 9 9 8 9" />
+                                    </svg>
+                                  ) : l.contentType === "paragraph" ? (
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <line x1="3" y1="6" x2="21" y2="6" />
+                                      <line x1="3" y1="12" x2="15" y2="12" />
+                                      <line x1="3" y1="18" x2="18" y2="18" />
+                                    </svg>
+                                  ) : l.contentType === "image" ? (
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                      <circle cx="8.5" cy="8.5" r="1.5" />
+                                      <polyline points="21 15 16 10 5 21" />
+                                    </svg>
+                                  ) : l.contentType === "audio" ? (
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <polygon points="6 3 18 12 6 21 6 3" />
+                                      <line x1="22" y1="9" x2="22" y2="15" />
+                                      <line x1="19" y1="12" x2="19" y2="12" />
                                     </svg>
                                   ) : (
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -654,14 +702,17 @@ if (d.ok) {
                                     <div style={{ display: "flex", gap: 6, alignItems: "center", flexDirection: "column", width: "100%" }}>
                                       <input value={editLessonTitle || l.title} onChange={(e) => setEditLessonTitle(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
                                       <input value={editLessonContentUrl || (l.contentUrl || "")} onChange={(e) => setEditLessonContentUrl(e.target.value)} placeholder="URL" style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
-                                      <select value={editLessonContentType || l.contentType} onChange={(e) => setEditLessonContentType(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }}>
+<select value={editLessonContentType || l.contentType} onChange={(e) => setEditLessonContentType(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }}>
                                         <option value="video">Video</option>
                                         <option value="document">Document</option>
                                         <option value="text">Text Content</option>
+                                        <option value="paragraph">Paragraph</option>
+                                        <option value="image">Image</option>
+                                        <option value="audio">Audio</option>
                                         <option value="assignment">Assignment</option>
                                         <option value="quiz">Quiz</option>
                                       </select>
-                                      {(editLessonContentType === "text" || editLessonContentType === "assignment") && (
+                                      {(editLessonContentType === "text" || editLessonContentType === "assignment" || editLessonContentType === "paragraph") && (
                                         <textarea
                                           value={editLessonContent || (l.content || "")}
                                           onChange={(e) => setEditLessonContent(e.target.value)}
@@ -677,6 +728,22 @@ if (d.ok) {
                                           placeholder='[{"question":"What is 2+2?","options":["3","4","5","6"],"answer":"4"}]'
                                           rows={5}
                                           style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6, resize: "vertical", fontFamily: "monospace" }}
+                                        />
+                                      )}
+                                      {editLessonContentType === "image" && (
+                                        <input
+                                          value={editLessonContentUrl || (l.contentUrl || "")}
+                                          onChange={(e) => setEditLessonContentUrl(e.target.value)}
+                                          placeholder="https://…/image.jpg"
+                                          style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }}
+                                        />
+                                      )}
+                                      {editLessonContentType === "audio" && (
+                                        <input
+                                          value={editLessonContentUrl || (l.contentUrl || "")}
+                                          onChange={(e) => setEditLessonContentUrl(e.target.value)}
+                                          placeholder="https://…/audio.mp3"
+                                          style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }}
                                         />
                                       )}
                                       <input type="number" min="0" step="1" value={editLessonDuration || l.durationMins || 5} onChange={(e) => setEditLessonDuration(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />

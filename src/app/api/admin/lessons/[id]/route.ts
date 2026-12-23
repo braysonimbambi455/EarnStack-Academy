@@ -20,8 +20,8 @@ const order = Number.isFinite(Number(body.order)) ? Math.max(0, Math.round(Numbe
 if (!Number.isInteger(id) || id <= 0) {
   return NextResponse.json({ error: "A valid lesson id is required." }, { status: 400 });
 }
-if (contentType !== null && !["video", "document", "quiz", "text", "assignment"].includes(contentType)) {
-  return NextResponse.json({ error: "contentType must be video, document, quiz, text or assignment." }, { status: 400 });
+if (contentType !== null && !["video", "document", "quiz", "text", "paragraph", "image", "audio", "assignment"].includes(contentType)) {
+  return NextResponse.json({ error: "contentType must be video, document, quiz, text, paragraph, image, audio or assignment." }, { status: 400 });
 }
     const existing = await withDbRetry(() =>
       prisma.lesson.findUnique({ where: { id }, select: { id: true } })

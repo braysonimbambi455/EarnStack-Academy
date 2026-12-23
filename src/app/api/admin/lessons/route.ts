@@ -23,8 +23,8 @@ if (!Number.isInteger(moduleId) || moduleId <= 0) {
 if (!title) {
   return NextResponse.json({ error: "Lesson title is required." }, { status: 400 });
 }
-if (!["video", "document", "quiz", "text", "assignment"].includes(contentType)) {
-  return NextResponse.json({ error: "contentType must be video, document, quiz, text or assignment." }, { status: 400 });
+if (!["video", "document", "quiz", "text", "paragraph", "image", "audio", "assignment"].includes(contentType)) {
+  return NextResponse.json({ error: "contentType must be video, document, quiz, text, paragraph, image, audio or assignment." }, { status: 400 });
 }
     const module = await withDbRetry(() =>
       prisma.module.findUnique({ where: { id: moduleId }, select: { id: true } })
