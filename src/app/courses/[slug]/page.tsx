@@ -48,6 +48,26 @@ function lessonIcon(contentType: string) {
       </svg>
     );
   }
+  if (contentType === "text") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <line x1="17" y1="10" x2="3" y2="10" />
+        <line x1="21" y1="6" x2="3" y2="6" />
+        <line x1="21" y1="14" x2="3" y2="14" />
+        <line x1="17" y1="18" x2="3" y2="18" />
+      </svg>
+    );
+  }
+  if (contentType === "assignment") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+      </svg>
+    );
+  }
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="10" />
@@ -265,6 +285,26 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
                         </>
                       )}
                     </p>
+                    {enrolled && lesson.content && (
+                      <div style={{ marginTop: 10, padding: "12px 14px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 14, lineHeight: 1.65, color: "#475569", whiteSpace: "pre-wrap" }}>
+                        {lesson.content}
+                      </div>
+                    )}
+                    {enrolled && lesson.quiz && lesson.quiz.questions && lesson.quiz.questions.length > 0 && (
+                      <div style={{ marginTop: 10, padding: "12px 14px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 14, lineHeight: 1.65, color: "#475569" }}>
+                        <p style={{ fontWeight: 700, margin: "0 0 8px", color: "#153b65" }}>Quiz ({lesson.quiz.questions.length} questions)</p>
+                        {lesson.quiz.questions.map((q: any, qi: number) => (
+                          <div key={q.id} style={{ marginBottom: 12, paddingBottom: 12, borderBottom: qi < lesson.quiz.questions.length - 1 ? "1px solid #eef2f6" : "none" }}>
+                            <p style={{ fontWeight: 600, margin: "0 0 6px" }}>{qi + 1}. {q.question}</p>
+                            <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>
+                              {(Array.isArray(q.options) ? q.options : []).map((opt: any, oi: number) => (
+                                <li key={oi} style={{ fontSize: 13.5, color: "#475569", marginBottom: 2 }}>{opt}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   {!enrolled && (
                     <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "6px 14px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit" }}>

@@ -120,9 +120,9 @@ export default async function Home() {
           <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", padding: "32px 24px", borderRadius: 16, display: "inline-block" }}>
             <p style={{ fontSize: 16, fontWeight: 600, margin: "0 0 12px" }}>Database is temporarily unavailable</p>
             <p style={{ fontSize: 14, margin: "0 0 20px" }}>{dbError}</p>
-            <button onClick={() => window.location.reload()} style={{ background: "#153b65", color: "#fff", border: "none", padding: "10px 24px", borderRadius: 10, cursor: "pointer", fontWeight: 600, fontSize: 14 }}>
+            <a href="/" style={{ display: "inline-block", background: "#153b65", color: "#fff", border: "none", padding: "10px 24px", borderRadius: 10, cursor: "pointer", fontWeight: 600, fontSize: 14, textDecoration: "none" }}>
               Try Again
-            </button>
+            </a>
           </div>
         </div>
       )}

@@ -6,17 +6,17 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request, { params }: { params: { slug: string } }) {
   try {
     const email = new URL(req.url).searchParams.get("email")?.trim() || null;
-    const course = await withDbRetry(() =>
-      prisma.course.findUnique({
-        where: { slug: params.slug },
-        include: {
-          modules: {
-            orderBy: { order: "asc" },
-            include: { lessons: { orderBy: { order: "asc" } } },
-          },
-        },
-      })
-    );
+const course = await withDbRetry(() =>
+  prisma.course.findUnique({
+    where: { slug: params.slug },
+    include: {
+      modules: {
+        orderBy: { order: "asc" },
+        include: { lessons: { orderBy: { order: "asc" } } },
+      },
+    },
+  })
+);
     if (!course) {
       return NextResponse.json({ error: "Course not found." }, { status: 404 });
     }
@@ -37,18 +37,20 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
       }
     }
 
-    const modules = course.modules.map((m) => ({
-      ...m,
-      lessons: m.lessons.map((l) => ({
-        id: l.id,
-        moduleId: l.moduleId,
-        title: l.title,
-        contentType: l.contentType,
-        contentUrl: enrolled ? l.contentUrl : null,
-        durationMins: l.durationMins,
-        order: l.order,
-      })),
-    }));
+const modules = course.modules.map((m) => ({
+  ...m,
+  lessons: m.lessons.map((l) => ({
+    id: l.id,
+    moduleId: l.moduleId,
+    title: l.title,
+    contentType: l.contentType,
+    contentUrl: enrolled ? l.contentUrl : null,
+    content: enrolled ? (l as any).content ?? null : null,
+    durationMins: l.durationMins,
+    order: l.order,
+    quiz: null,
+  })),
+}));
 
     return NextResponse.json({
       ok: true,

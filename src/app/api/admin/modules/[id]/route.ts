@@ -51,7 +51,29 @@ export async function DELETE(req: Request) {
     if (!existing) {
       return NextResponse.json({ error: "Module not found." }, { status: 404 });
     }
-    await withDbRetry(() => prisma.module.delete({ where: { id } }));
+    try {
+      await withDbRetry(async () => {
+        try {
+          await prisma.lesson.deleteMany({ where: { moduleId: id } });
+        } catch {
+          // Lessons table may have issues - ignore
+        }
+        await prisma.module.delete({ where: { id } });
+      });
+    } catch (deleteErr) {
+      try {
+        try {
+          await prisma.$executeRaw`DELETE FROM "QuizQuestion" WHERE "quizId" IN (SELECT id FROM "Quiz" WHERE "lessonId" IN (SELECT id FROM "Lesson" WHERE "moduleId" = ${id}))`;
+          await prisma.$executeRaw`DELETE FROM "Quiz" WHERE "lessonId" IN (SELECT id FROM "Lesson" WHERE "moduleId" = ${id})`;
+        } catch {
+          // Quiz tables may not exist yet - ignore
+        }
+        await prisma.$executeRaw`DELETE FROM "Lesson" WHERE "moduleId" = ${id}`;
+        await prisma.$executeRaw`DELETE FROM "Module" WHERE id = ${id}`;
+      } catch {
+        throw deleteErr;
+      }
+    }
     return NextResponse.json({ ok: true, deleted: existing.title });
   } catch (err) {
     console.error("Admin delete module failed:", err);

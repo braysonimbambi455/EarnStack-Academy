@@ -58,11 +58,31 @@ model Lesson {
   id           Int      @id @default(autoincrement())
   moduleId     Int
   title        String
-  contentType  String   @default("video") // video | document | quiz
+  contentType  String   @default("video") // video | document | quiz | text | assignment
   contentUrl   String?
+  content      String?
   durationMins Int?     @default(5)
   order        Int      @default(0)
   module       Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  quiz         Quiz?
+}
+
+
+model Quiz {
+  id        Int           @id @default(autoincrement())
+  lessonId  Int           @unique
+  questions QuizQuestion[]
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+model QuizQuestion {
+  id       Int      @id @default(autoincrement())
+  quizId   Int
+  question String
+  options  String   // JSON array of option strings
+  answer   String   // correct answer (option text or index)
+  order    Int      @default(0)
+  quiz     Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
 }
 
 model Enrollment {

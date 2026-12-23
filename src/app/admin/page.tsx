@@ -30,6 +30,7 @@ type LessonItem = {
   title: string;
   contentType: string;
   contentUrl: string | null;
+  content: string | null;
   durationMins: number | null;
   order: number;
 };
@@ -124,7 +125,9 @@ export default function AdminPage() {
   const [newLessonTitle, setNewLessonTitle] = useState("");
   const [newLessonContentType, setNewLessonContentType] = useState("video");
   const [newLessonContentUrl, setNewLessonContentUrl] = useState("");
+  const [newLessonContent, setNewLessonContent] = useState("");
   const [newLessonDuration, setNewLessonDuration] = useState("5");
+  const [newLessonQuizJson, setNewLessonQuizJson] = useState("");
   const [newLessonOrder, setNewLessonOrder] = useState("0");
   const [creatingLesson, setCreatingLesson] = useState(false);
   const [newLessonModuleId, setNewLessonModuleId] = useState<number | null>(null);
@@ -137,6 +140,8 @@ export default function AdminPage() {
   const [editLessonTitle, setEditLessonTitle] = useState("");
   const [editLessonContentType, setEditLessonContentType] = useState("video");
   const [editLessonContentUrl, setEditLessonContentUrl] = useState("");
+  const [editLessonContent, setEditLessonContent] = useState("");
+  const [editLessonQuizJson, setEditLessonQuizJson] = useState("");
   const [editLessonDuration, setEditLessonDuration] = useState("5");
   const [editLessonOrder, setEditLessonOrder] = useState("0");
 
@@ -368,17 +373,33 @@ export default function AdminPage() {
         body: JSON.stringify({
           email,
           moduleId,
-          title: newLessonTitle.trim(),
-          contentType: newLessonContentType,
-          contentUrl: newLessonContentUrl.trim() || null,
-          durationMins: Number(newLessonDuration) || 5,
+           title: newLessonTitle.trim(),
+           contentType: newLessonContentType,
+           contentUrl: newLessonContentUrl.trim() || null,
+           content: newLessonContent.trim() || null,
+           durationMins: Number(newLessonDuration) || 5,
           order: Number(newLessonOrder) || 0,
         }),
       });
       const d = await r.json().catch(() => ({}));
       if (d.ok) {
+        // If quiz type, create quiz questions
+        if (newLessonContentType === "quiz" && newLessonQuizJson.trim()) {
+          try {
+            const questions = JSON.parse(newLessonQuizJson);
+            await fetch("/api/admin/quiz", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, lessonId: d.lesson.id, questions }),
+            });
+          } catch {
+            setActionMsg("Lesson created but quiz questions failed to save.");
+          }
+        }
         setNewLessonTitle("");
         setNewLessonContentUrl("");
+        setNewLessonContent("");
+        setNewLessonQuizJson("");
         setNewLessonDuration("5");
         setNewLessonOrder("0");
         setNewLessonModuleId(null);
@@ -401,16 +422,29 @@ export default function AdminPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
-          id,
-          title: editLessonTitle.trim() || null,
-          contentType: editLessonContentType || null,
-          contentUrl: editLessonContentUrl.trim() || null,
-          durationMins: Number(editLessonDuration) || null,
+           id,
+           title: editLessonTitle.trim() || null,
+           contentType: editLessonContentType || null,
+           contentUrl: editLessonContentUrl.trim() || null,
+           content: editLessonContent.trim() || null,
+           durationMins: Number(editLessonDuration) || null,
           order: Number(editLessonOrder) || null,
         }),
       });
       const d = await r.json().catch(() => ({}));
       if (d.ok) {
+        if (editLessonContentType === "quiz" && editLessonQuizJson.trim()) {
+          try {
+            const questions = JSON.parse(editLessonQuizJson);
+            await fetch("/api/admin/quiz", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, lessonId: id, questions }),
+            });
+          } catch {
+            setActionMsg("Lesson updated but quiz questions failed to save.");
+          }
+        }
         setEditingLessonId(null);
         setEditLessonTitle("");
         setEditLessonContentType("video");
@@ -473,13 +507,23 @@ export default function AdminPage() {
     <div style={{ paddingBottom: 72 }} className="es-section-pad">
       <section style={{ background: "linear-gradient(135deg,#0a284e,#1d5da0)", color: "#fff", padding: "36px 20px 64px" }} className="es-section-pad">
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <a href="/dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 13.5, padding: "8px 16px", borderRadius: 999, textDecoration: "none", marginBottom: 20 }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-            Back to Dashboard
-          </a>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
+            <a href="/dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 13.5, padding: "8px 16px", borderRadius: 999, textDecoration: "none" }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              Back to Dashboard
+            </a>
+            <button onClick={() => { localStorage.removeItem("user"); localStorage.removeItem("email"); localStorage.removeItem("avatar"); window.location.href = "/"; }} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 13.5, padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 0-2 2V5a2 2 0 0 0 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              Logout
+            </button>
+          </div>
           <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 2, color: "#cba96d", margin: "0 0 6px" }}>ADMIN PANEL</p>
           <h1 style={{ fontSize: 34, fontWeight: 800, margin: "0 0 8px", letterSpacing: "-0.5px" }}>Manage Courses &amp; Learners</h1>
           <p style={{ fontSize: 15, color: "#cbd5e1", margin: 0 }}>Signed in as {email}</p>
@@ -711,11 +755,38 @@ export default function AdminPage() {
                               <select value={newLessonContentType} onChange={(e) => setNewLessonContentType(e.target.value)} style={{ ...inputStyle, fontSize: 13 }}>
                                 <option value="video">Video</option>
                                 <option value="document">Document</option>
+                                <option value="text">Text Content</option>
+                                <option value="assignment">Assignment</option>
                                 <option value="quiz">Quiz</option>
                               </select>
                             </div>
+                            {(newLessonContentType === "text" || newLessonContentType === "assignment") && (
+                              <div style={{ width: "100%" }}>
+                                <label style={{ ...labelStyle, fontSize: 12.5 }}>Content (paste text here)</label>
+                                <textarea
+                                  placeholder="Paste your lesson content here…"
+                                  value={newLessonContent}
+                                  onChange={(e) => setNewLessonContent(e.target.value)}
+                                  rows={6}
+                                  style={{ ...inputStyle, fontSize: 13, resize: "vertical", fontFamily: "inherit" }}
+                                />
+                              </div>
+                            )}
+                            {newLessonContentType === "quiz" && (
+                              <div style={{ width: "100%" }}>
+                                <label style={{ ...labelStyle, fontSize: 12.5 }}>Quiz Questions (JSON format)</label>
+                                <textarea
+                                  placeholder='[{"question":"What is 2+2?","options":["3","4","5","6"],"answer":"4"}]'
+                                  value={newLessonQuizJson}
+                                  onChange={(e) => setNewLessonQuizJson(e.target.value)}
+                                  rows={6}
+                                  style={{ ...inputStyle, fontSize: 13, resize: "vertical", fontFamily: "monospace" }}
+                                />
+                                <p style={hintStyle}>Paste a JSON array of questions. Each question needs: question, options (array), answer (correct option).</p>
+                              </div>
+                            )}
                             <div style={{ width: "100%" }}>
-                              <label style={{ ...labelStyle, fontSize: 12.5 }}>URL</label>
+                              <label style={{ ...labelStyle, fontSize: 12.5 }}>URL (optional for text)</label>
                               <input placeholder="https://…" value={newLessonContentUrl} onChange={(e) => setNewLessonContentUrl(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
                             </div>
                             <button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 13, padding: "0 16px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap" }} className="es-btn">
@@ -738,6 +809,21 @@ export default function AdminPage() {
                                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                         <polyline points="14 2 14 8 20 8" />
                                       </svg>
+                                    ) : l.contentType === "text" ? (
+                                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <line x1="17" y1="10" x2="3" y2="10" />
+                                        <line x1="21" y1="6" x2="3" y2="6" />
+                                        <line x1="21" y1="14" x2="3" y2="14" />
+                                        <line x1="17" y1="18" x2="3" y2="18" />
+                                      </svg>
+                                    ) : l.contentType === "assignment" ? (
+                                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                        <polyline points="14 2 14 8 20 8" />
+                                        <line x1="16" y1="13" x2="8" y2="13" />
+                                        <line x1="16" y1="17" x2="8" y2="17" />
+                                        <polyline points="10 9 9 9 8 9" />
+                                      </svg>
                                     ) : (
                                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <circle cx="12" cy="12" r="10" />
@@ -755,18 +841,38 @@ export default function AdminPage() {
                                       <div style={{ display: "flex", gap: 6, alignItems: "center", flexDirection: "column", width: "100%" }}>
                                         <input value={editLessonTitle || l.title} onChange={(e) => setEditLessonTitle(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
                                         <input value={editLessonContentUrl || (l.contentUrl || "")} onChange={(e) => setEditLessonContentUrl(e.target.value)} placeholder="URL" style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
-                                        <select value={editLessonContentType || l.contentType} onChange={(e) => setEditLessonContentType(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }}>
-                                          <option value="video">Video</option>
-                                          <option value="document">Document</option>
-                                          <option value="quiz">Quiz</option>
-                                        </select>
-                                        <input type="number" min="0" step="1" value={editLessonDuration || l.durationMins || 5} onChange={(e) => setEditLessonDuration(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
+                                          <select value={editLessonContentType || l.contentType} onChange={(e) => setEditLessonContentType(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }}>
+                                            <option value="video">Video</option>
+                                            <option value="document">Document</option>
+                                            <option value="text">Text Content</option>
+                                            <option value="assignment">Assignment</option>
+                                            <option value="quiz">Quiz</option>
+                                          </select>
+                                          {(editLessonContentType === "text" || editLessonContentType === "assignment" || l.contentType === "text" || l.contentType === "assignment") && (
+                                            <textarea
+                                              value={editLessonContent || (l.content || "")}
+                                              onChange={(e) => setEditLessonContent(e.target.value)}
+                                              placeholder="Paste your lesson content here…"
+                                              rows={5}
+                                              style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6, resize: "vertical", fontFamily: "inherit" }}
+                                            />
+                                          )}
+                                          {editLessonContentType === "quiz" && (
+                                            <textarea
+                                              value={editLessonQuizJson}
+                                              onChange={(e) => setEditLessonQuizJson(e.target.value)}
+                                              placeholder='[{"question":"What is 2+2?","options":["3","4","5","6"],"answer":"4"}]'
+                                              rows={5}
+                                              style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6, resize: "vertical", fontFamily: "monospace" }}
+                                            />
+                                          )}
+                                          <input type="number" min="0" step="1" value={editLessonDuration || l.durationMins || 5} onChange={(e) => setEditLessonDuration(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
                                         <button onClick={() => updateLesson(l.id)} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, border: "none", cursor: "pointer" }} className="es-btn">Save</button>
-                                        <button onClick={() => { setEditingLessonId(null); setEditLessonTitle(""); setEditLessonContentUrl(""); setEditLessonContentType("video"); setEditLessonDuration("5"); }} style={{ background: "#fff", color: "#64748b", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, cursor: "pointer" }} className="es-btn">Cancel</button>
+                                        <button onClick={() => { setEditingLessonId(null); setEditLessonTitle(""); setEditLessonContentUrl(""); setEditLessonContent(""); setEditLessonQuizJson(""); setEditLessonContentType("video"); setEditLessonDuration("5"); }} style={{ background: "#fff", color: "#64748b", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, cursor: "pointer" }} className="es-btn">Cancel</button>
                                       </div>
                                     ) : (
                                       <div style={{ display: "flex", gap: 6, flexDirection: "row" }} className="es-flex-col-mobile">
-                                        <button onClick={() => { setEditingLessonId(l.id); setEditLessonTitle(l.title); setEditLessonContentUrl(l.contentUrl || ""); setEditLessonContentType(l.contentType); setEditLessonDuration(String(l.durationMins || 5)); }} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, border: "none", cursor: "pointer" }} className="es-btn">Edit</button>
+                                        <button onClick={() => { setEditingLessonId(l.id); setEditLessonTitle(l.title); setEditLessonContentUrl(l.contentUrl || ""); setEditLessonContent(l.content || ""); setEditLessonContentType(l.contentType); setEditLessonDuration(String(l.durationMins || 5)); setEditLessonQuizJson(""); if (l.contentType === "quiz") { fetch(`/api/admin/quiz?email=${encodeURIComponent(email)}&lessonId=${l.id}`).then(r => r.json()).then(d => { if (d.ok && d.quiz) { setEditLessonQuizJson(JSON.stringify(d.quiz.questions, null, 2)); } }).catch(() => {}); } }} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, border: "none", cursor: "pointer" }} className="es-btn">Edit</button>
                                         <button onClick={() => deleteLesson(l.id, l.title)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, cursor: "pointer" }} className="es-btn">Delete</button>
                                       </div>
                                     )}

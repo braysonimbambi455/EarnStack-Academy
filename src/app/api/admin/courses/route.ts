@@ -104,12 +104,26 @@ export async function DELETE(req: Request) {
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: "A valid course id is required." }, { status: 400 });
     }
-    const existing = await prisma.course.findUnique({ where: { id }, select: { id: true, title: true } });
-    if (!existing) {
-      return NextResponse.json({ error: "Course not found." }, { status: 404 });
-    }
-    await prisma.course.delete({ where: { id } });
-    return NextResponse.json({ ok: true, deleted: existing.title });
+const existing = await prisma.course.findUnique({ where: { id }, select: { id: true, title: true } });
+if (!existing) {
+  return NextResponse.json({ error: "Course not found." }, { status: 404 });
+}
+try {
+  await prisma.course.delete({ where: { id } });
+} catch (deleteErr) {
+  // Fallback: manually delete related records then the course
+  try {
+    await prisma.$executeRaw`DELETE FROM "QuizQuestion" WHERE "quizId" IN (SELECT id FROM "Quiz" WHERE "lessonId" IN (SELECT id FROM "Lesson" WHERE "moduleId" IN (SELECT id FROM "Module" WHERE "courseId" = ${id})))`;
+    await prisma.$executeRaw`DELETE FROM "Quiz" WHERE "lessonId" IN (SELECT id FROM "Lesson" WHERE "moduleId" IN (SELECT id FROM "Module" WHERE "courseId" = ${id}))`;
+    await prisma.$executeRaw`DELETE FROM "Lesson" WHERE "moduleId" IN (SELECT id FROM "Module" WHERE "courseId" = ${id})`;
+    await prisma.$executeRaw`DELETE FROM "Module" WHERE "courseId" = ${id}`;
+    await prisma.$executeRaw`DELETE FROM "Enrollment" WHERE "courseId" = ${id}`;
+    await prisma.$executeRaw`DELETE FROM "Course" WHERE id = ${id}`;
+  } catch {
+    throw deleteErr;
+  }
+}
+return NextResponse.json({ ok: true, deleted: existing.title });
   } catch (err) {
     console.error("Admin delete course failed:", err);
     return NextResponse.json({ error: "Unable to delete course right now." }, { status: 500 });

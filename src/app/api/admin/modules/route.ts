@@ -18,7 +18,20 @@ export async function GET(req: Request) {
       prisma.module.findMany({
         where: { courseId },
         orderBy: { order: "asc" },
-        include: { lessons: { orderBy: { order: "asc" } } },
+        include: {
+          lessons: {
+            orderBy: { order: "asc" },
+            select: {
+              id: true,
+              moduleId: true,
+              title: true,
+              contentType: true,
+              contentUrl: true,
+              durationMins: true,
+              order: true,
+            },
+          },
+        },
       })
     );
     return NextResponse.json({
