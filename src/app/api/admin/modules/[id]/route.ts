@@ -35,10 +35,10 @@ export async function PATCH(req: Request) {
   }
 }
 
-export async function DELETE(req: Request) {
+export async function DELETE(req: Request, { params }: { params: { id: string } }) {
   try {
     const email = new URL(req.url).searchParams.get("email");
-    const id = Number(new URL(req.url).searchParams.get("id"));
+    const id = Number(params.id);
     if (!isAdminEmail(email)) {
       return NextResponse.json({ error: "Access denied. Admins only." }, { status: 403 });
     }
