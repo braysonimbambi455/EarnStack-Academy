@@ -126,14 +126,17 @@ function ContentPageInner() {
         setLoading(false);
         return;
       }
-      if (d.ok) {
-        setCourses(d.courses);
-        const savedCourseId = searchParams.get("courseId");
-        if (savedCourseId) {
-          const found = d.courses.find((c: AdminCourse) => c.id === Number(savedCourseId));
-          if (found) setSelectedCourse(found);
+if (d.ok) {
+          setCourses(d.courses);
+          const savedCourseId = searchParams.get("courseId");
+          if (savedCourseId) {
+            const found = d.courses.find((c: AdminCourse) => c.id === Number(savedCourseId));
+            if (found) {
+              setSelectedCourse(found);
+              loadModules(found.id, adminEmail);
+            }
+          }
         }
-      }
       setLoading(false);
     } catch {
       setLoading(false);
@@ -202,11 +205,11 @@ function ContentPageInner() {
     }
   }
 
-  async function loadModules(courseId: number) {
+  async function loadModules(courseId: number, adminEmail: string) {
     setModulesLoading(true);
     setActionMsg("");
     try {
-      const r = await fetch(`/api/admin/modules?email=${encodeURIComponent(email)}&courseId=${courseId}`);
+      const r = await fetch(`/api/admin/modules?email=${encodeURIComponent(adminEmail)}&courseId=${courseId}`);
       const d = await r.json().catch(() => ({}));
       if (d.ok) setModules(d.modules);
       else setActionMsg(d.error || "Could not load modules.");
@@ -219,7 +222,7 @@ function ContentPageInner() {
 
   async function selectCourse(course: AdminCourse) {
     setSelectedCourse(course);
-    await loadModules(course.id);
+    await loadModules(course.id, email);
   }
 
   async function createModule() {
@@ -243,7 +246,7 @@ function ContentPageInner() {
         setNewModuleTitle("");
         setNewModuleOrder("0");
         setNewLessonModuleId(null);
-        await loadModules(selectedCourse.id);
+        await loadModules(selectedCourse.id, email);
       } else {
         setActionMsg(d.error || "Could not create module.");
       }
@@ -271,7 +274,7 @@ function ContentPageInner() {
         setEditingModuleId(null);
         setEditModuleTitle("");
         setEditModuleOrder("");
-        await loadModules(selectedCourse!.id);
+        await loadModules(selectedCourse!.id, email);
       } else {
         setActionMsg(d.error || "Could not update module.");
       }
@@ -284,11 +287,11 @@ function ContentPageInner() {
     if (!window.confirm(`Delete module "${title}"? All its lessons will be deleted too.`)) return;
     setActionMsg("");
     try {
-      const r = await fetch(`/api/admin/modules?email=${encodeURIComponent(email)}&id=${id}`, { method: "DELETE" });
+      const r = await fetch(`/api/admin/modules/${id}?email=${encodeURIComponent(email)}`, { method: "DELETE" });
       const d = await r.json().catch(() => ({}));
       if (d.ok) {
         setActionMsg(`Deleted module "${title}".`);
-        await loadModules(selectedCourse!.id);
+        await loadModules(selectedCourse!.id, email);
       } else {
         setActionMsg(d.error || "Could not delete module.");
       }
@@ -325,7 +328,7 @@ function ContentPageInner() {
         setNewLessonDuration("5");
         setNewLessonOrder("0");
         setNewLessonModuleId(null);
-        await loadModules(selectedCourse!.id);
+        await loadModules(selectedCourse!.id, email);
       } else {
         setActionMsg(d.error || "Could not create lesson.");
       }
@@ -361,7 +364,7 @@ function ContentPageInner() {
         setEditLessonContent("");
         setEditLessonDuration("5");
         setEditLessonOrder("0");
-        await loadModules(selectedCourse!.id);
+        await loadModules(selectedCourse!.id, email);
       } else {
         setActionMsg(d.error || "Could not update lesson.");
       }
@@ -374,11 +377,11 @@ function ContentPageInner() {
     if (!window.confirm(`Delete lesson "${title}"?`)) return;
     setActionMsg("");
     try {
-      const r = await fetch(`/api/admin/lessons?email=${encodeURIComponent(email)}&id=${id}`, { method: "DELETE" });
+      const r = await fetch(`/api/admin/lessons/${id}?email=${encodeURIComponent(email)}`, { method: "DELETE" });
       const d = await r.json().catch(() => ({}));
       if (d.ok) {
         setActionMsg(`Deleted lesson "${title}".`);
-        await loadModules(selectedCourse!.id);
+        await loadModules(selectedCourse!.id, email);
       } else {
         setActionMsg(d.error || "Could not delete lesson.");
       }
