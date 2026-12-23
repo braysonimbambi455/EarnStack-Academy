@@ -46,6 +46,17 @@ type Learner = {
   enrolledAt: string;
 };
 
+type AdminUser = {
+  id: number;
+  name: string;
+  email: string;
+  username: string | null;
+  fullName: string | null;
+  country: string | null;
+  createdAt: string;
+  enrollmentsCount: number;
+};
+
 const inputStyle: React.CSSProperties = {
   width: "100%",
   boxSizing: "border-box",
@@ -110,10 +121,12 @@ export default function AdminPage() {
   const [formOk, setFormOk] = useState(false);
 
   const [selected, setSelected] = useState<AdminCourse | null>(null);
-  const [tab, setTab] = useState<"learners" | "content">("learners");
+  const [tab, setTab] = useState<"learners" | "content" | "users">("learners");
 
   const [learners, setLearners] = useState<Learner[]>([]);
   const [learnersLoading, setLearnersLoading] = useState(false);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
 
   const [modules, setModules] = useState<ModuleItem[]>([]);
   const [modulesLoading, setModulesLoading] = useState(false);
@@ -183,6 +196,8 @@ export default function AdminPage() {
     }
   }, [email]);
 
+  // Users loaded via refresh button
+
   useEffect(() => {
     const u = localStorage.getItem("user");
     const e = localStorage.getItem("email") || "";
@@ -207,6 +222,38 @@ export default function AdminPage() {
       setActionMsg("Could not reach the server.");
     } finally {
       setLearnersLoading(false);
+    }
+  }
+
+  async function loadUsers() {
+    setUsersLoading(true);
+    setActionMsg("");
+    try {
+      const r = await fetch(`/api/admin/users?email=${encodeURIComponent(email)}`);
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) setUsers(d.users);
+      else setActionMsg(d.error || "Could not load users.");
+    } catch {
+      setActionMsg("Could not reach the server.");
+    } finally {
+      setUsersLoading(false);
+    }
+  }
+
+  async function deleteUser(id: number, name: string) {
+    if (!window.confirm(`Delete user "${name}"? This will remove their account and all enrollments. This cannot be undone.`)) return;
+    setActionMsg("");
+    try {
+      const r = await fetch(`/api/admin/users?email=${encodeURIComponent(email)}&id=${id}`, { method: "DELETE" });
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) {
+        setActionMsg(`Deleted user "${name}".`);
+        await loadUsers();
+      } else {
+        setActionMsg(d.error || "Could not delete user.");
+      }
+    } catch {
+      setActionMsg("Could not reach the server.");
     }
   }
 
@@ -515,6 +562,15 @@ export default function AdminPage() {
               </svg>
               Back to Dashboard
             </a>
+            <a href="/admin/users" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 13.5, padding: "8px 16px", borderRadius: 999, textDecoration: "none" }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0a284e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <polyline points="23 21 23 14 26 8 29 23" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+              </svg>
+              Manage Users
+            </a>
             <button onClick={() => { localStorage.removeItem("user"); localStorage.removeItem("email"); localStorage.removeItem("avatar"); window.location.href = "/"; }} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 13.5, padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 0-2 2V5a2 2 0 0 0 2-2h4" />
@@ -628,6 +684,37 @@ export default function AdminPage() {
             {actionMsg}
           </p>
         )}
+
+        <div style={{ ...cardStyle, padding: 0, overflow: "hidden", marginBottom: 28 }}>
+          <div style={{ padding: "20px 24px 8px" }}>
+            <h2 style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", margin: "0 0 6px" }}>Manage Users</h2>
+            <p style={{ fontSize: 13.5, color: "#64748b", margin: 0 }}>View and delete registered users. Admin users cannot be deleted.</p>
+          </div>
+          <div style={{ padding: "8px 24px 16px", display: "flex", justifyContent: "flex-end" }}>
+            <button onClick={loadUsers} disabled={usersLoading} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 13, padding: "8px 14px", borderRadius: 999, border: "none", cursor: usersLoading ? "wait" : "pointer", fontFamily: "inherit" }} className="es-btn">
+              {usersLoading ? "Loading…" : "Refresh Users"}
+            </button>
+          </div>
+          {usersLoading && <p style={{ padding: "20px 24px", color: "#64748b", fontSize: 14 }}>Loading users…</p>}
+          {!usersLoading && users.length === 0 && <p style={{ padding: "20px 24px", color: "#64748b", fontSize: 14 }}>No users loaded. Click "Refresh Users" to load.</p>}
+          {!usersLoading && users.length > 0 && (
+            <div style={{ borderTop: "1px solid #eef2f6" }}>
+              {users.map((u) => (
+                <div key={u.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "16px 24px", borderTop: "1px solid #eef2f6" }}>
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", margin: "0 0 3px" }}>{u.fullName || u.name}</p>
+                    <p style={{ fontSize: 12.5, color: "#94a3b8", margin: 0 }}>
+                      {u.email} · {u.country || "No country"} · {u.enrollmentsCount} enrollment{u.enrollmentsCount === 1 ? "" : "s"} · Joined {new Date(u.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <button onClick={() => deleteUser(u.id, u.fullName || u.name)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 13, padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }} className="es-btn">
+                    Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         {selected && (
           <section style={cardStyle}>
