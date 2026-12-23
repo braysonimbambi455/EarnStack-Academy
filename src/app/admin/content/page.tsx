@@ -225,6 +225,13 @@ if (d.ok) {
     await loadModules(course.id, email);
   }
 
+  function handleLogout() {
+    localStorage.removeItem("user");
+    localStorage.removeItem("email");
+    localStorage.removeItem("avatar");
+    router.push("/login");
+  }
+
   async function createModule() {
     if (!newModuleTitle.trim()) { setActionMsg("Module title is required."); return; }
     if (!selectedCourse) return;
@@ -402,6 +409,7 @@ if (d.ok) {
               </svg>
               ← Back to Admin
             </a>
+            <button onClick={handleLogout} style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", fontWeight: 700, fontSize: 13, padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", marginLeft: "auto" }}>Logout</button>
           </div>
           <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: 2, color: "#cba96d", margin: "0 0 6px" }}>COURSE CONTENT BUILDER</p>
           <h1 style={{ fontSize: 34, fontWeight: 800, margin: "0 0 8px", letterSpacing: "-0.5px" }}>Build Course Content</h1>
@@ -632,7 +640,7 @@ if (d.ok) {
                             <label style={{ ...labelStyle, fontSize: 12.5 }}>URL (optional)</label>
                             <input placeholder="https://…" value={newLessonContentUrl} onChange={(e) => setNewLessonContentUrl(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
                           </div>
-                          <button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 13, padding: "0 16px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap" }} className="es-btn">
+                          <button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 800, fontSize: 15, padding: "12px 24px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap", alignSelf: "flex-start" }} className="es-btn">
                             {creatingLesson ? "Adding…" : "Add Lesson"}
                           </button>
                         </form>
