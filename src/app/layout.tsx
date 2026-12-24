@@ -151,6 +151,38 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <DbStatusBanner />
           <Navbar />
           <main>{children}</main>
+          <footer style={{ background: "#153b65", color: "#cbd5e1", marginTop: 40 }}>
+            <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 20px 32px", display: "flex", flexWrap: "wrap", gap: 32, justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div style={{ maxWidth: 340 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                  <img src="/logo.jpg" alt="EarnStack Academy" style={{ height: 36, width: "auto", borderRadius: 6 }} />
+                  <span style={{ color: "#fff", fontWeight: 800, fontSize: 18, letterSpacing: "-0.3px" }}>EarnStack Academy</span>
+                </div>
+                <p style={{ fontSize: 14, lineHeight: 1.6, margin: 0, color: "#cbd5e1" }}>
+                  Free, practical courses for developers. Learn real-world skills, build projects, and earn with your craft.
+                </p>
+              </div>
+              <div style={{ display: "flex", gap: 48, flexWrap: "wrap" }}>
+                <div>
+                  <p style={{ color: "#fff", fontWeight: 700, fontSize: 14, margin: "0 0 12px" }}>Learn</p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    <a href="/courses" style={{ color: "#cbd5e1", fontSize: 14, textDecoration: "none" }}>All Courses</a>
+                    <a href="/dashboard" style={{ color: "#cbd5e1", fontSize: 14, textDecoration: "none" }}>Dashboard</a>
+                  </div>
+                </div>
+                <div>
+                  <p style={{ color: "#fff", fontWeight: 700, fontSize: 14, margin: "0 0 12px" }}>Company</p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    <a href="/about" style={{ color: "#cbd5e1", fontSize: 14, textDecoration: "none" }}>About</a>
+                    <a href="/contact" style={{ color: "#cbd5e1", fontSize: 14, textDecoration: "none" }}>Contact</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style={{ borderTop: "1px solid rgba(255,255,255,0.12)", padding: "18px 20px", textAlign: "center", fontSize: 13, color: "#94a3b8" }}>
+              © {new Date().getFullYear()} EarnStack Academy. All rights reserved.
+            </div>
+          </footer>
         </DbProvider>
       </body>
     </html>

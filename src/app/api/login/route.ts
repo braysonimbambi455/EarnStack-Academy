@@ -9,7 +9,9 @@ export async function POST(req: Request) {
     }
     const u = await withDbRetry(() => prisma.user.findUnique({ where: { email } }));
     if (!u || u.password !== password) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
-    return NextResponse.json({ ok: true, name: u.name, email: u.email, username: u.username, fullName: u.fullName, profileImage: u.profileImage });
+    const res = NextResponse.json({ ok: true, name: u.name, email: u.email, username: u.username, fullName: u.fullName, profileImage: u.profileImage });
+    res.cookies.set("es_auth", u.email, { httpOnly: false, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
+    return res;
   } catch (err) {
     console.error("Login failed:", err);
     return NextResponse.json({ error: "Unable to log in right now. Please try again later." }, { status: 500 });
