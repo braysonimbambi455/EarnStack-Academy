@@ -85,6 +85,11 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
   const [enrollMsg, setEnrollMsg] = useState("");
   const [enrolling, setEnrolling] = useState(false);
   const [unenrolling, setUnenrolling] = useState(false);
+  const [activeQuiz, setActiveQuiz] = useState<{ lessonId: number; questions: Array<{ id: number; question: string; options: string[]; answer: string }> } | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, string>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [quizScore, setQuizScore] = useState(0);
+  const [completedLessons, setCompletedLessons] = useState<number[]>([]);
 
   useEffect(() => {
     const email = localStorage.getItem("email") || "";
@@ -98,6 +103,8 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
         if (d.ok) {
           setCourse(d.course);
           setEnrolled(!!d.enrolled);
+          const saved = localStorage.getItem(`course-progress-${params.slug}`);
+          if (saved) setCompletedLessons(JSON.parse(saved));
         } else {
           setEnrolled(false);
         }
@@ -178,6 +185,46 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
     }
   }
 
+  async function startQuiz(lesson: any) {
+    const quiz = lesson.quiz;
+    if (quiz && quiz.questions && quiz.questions.length > 0) {
+      setActiveQuiz({ lessonId: lesson.id, questions: quiz.questions });
+      setQuizAnswers({});
+      setQuizSubmitted(false);
+      setQuizScore(0);
+    }
+  }
+
+  function selectAnswer(questionId: number, answer: string) {
+    setQuizAnswers((prev) => ({ ...prev, [questionId]: answer }));
+  }
+
+  function submitQuiz() {
+    if (!activeQuiz) return;
+    let correct = 0;
+    for (const q of activeQuiz.questions) {
+      if (quizAnswers[q.id] === q.answer) correct++;
+    }
+    setQuizScore(correct);
+    setQuizSubmitted(true);
+    // Mark quiz lesson as complete
+    setCompletedLessons((prev) => {
+      const next = prev.includes(activeQuiz.lessonId) ? prev : [...prev, activeQuiz.lessonId];
+      localStorage.setItem(`course-progress-${params.slug}`, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function toggleLessonComplete(lessonId: number) {
+    setCompletedLessons((prev) => {
+      const next = prev.includes(lessonId)
+        ? prev.filter((id) => id !== lessonId)
+        : [...prev, lessonId];
+      localStorage.setItem(`course-progress-${params.slug}`, JSON.stringify(next));
+      return next;
+    });
+  }
+
   if (loading) {
     return (
       <div style={{ maxWidth: 800, margin: "0 auto", padding: "64px 20px", color: "#64748b", fontSize: 15, textAlign: "center" }}>
@@ -189,6 +236,10 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
   if (!course) {
     return notFound();
   }
+
+  const totalLessons = course.modules.reduce((acc: number, m: any) => acc + m.lessons.length, 0);
+  const completedCount = completedLessons.length;
+  const progressPercent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 20px 80px" }}>
@@ -250,6 +301,21 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
         </div>
       )}
 
+      {enrolled && totalLessons > 0 && (
+        <div style={{ marginBottom: 24, padding: 20, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", margin: 0 }}>Course Progress</p>
+            <p style={{ fontSize: 13, color: "#64748b", margin: 0 }}>{completedCount} / {totalLessons} lessons · {progressPercent}%</p>
+          </div>
+          <div style={{ width: "100%", height: 10, background: "#e2e8f0", borderRadius: 999, overflow: "hidden" }}>
+            <div style={{ width: `${progressPercent}%`, height: "100%", background: "linear-gradient(90deg, #153b65, #cba96d)", borderRadius: 999, transition: "width 0.3s ease" }} />
+          </div>
+          {progressPercent === 100 && (
+            <p style={{ fontSize: 13, color: "#153b65", fontWeight: 600, margin: "8px 0 0" }}>🎉 Course completed!</p>
+          )}
+        </div>
+      )}
+
       <div style={{ ...{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 24, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" } }}>
         <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: "0 0 16px" }}>{enrolled ? "Course Content" : "Course Outline"}</h2>
         <p style={{ color: "#64748b", fontSize: 14, margin: "0 0 20px" }}>
@@ -290,27 +356,63 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
                         {lesson.content}
                       </div>
                     )}
-                    {enrolled && lesson.quiz && lesson.quiz.questions && lesson.quiz.questions.length > 0 && (
+                    {enrolled && lesson.contentType === "quiz" && (
                       <div style={{ marginTop: 10, padding: "12px 14px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 14, lineHeight: 1.65, color: "#475569" }}>
-                        <p style={{ fontWeight: 700, margin: "0 0 8px", color: "#153b65" }}>Quiz ({lesson.quiz.questions.length} questions)</p>
-                        {lesson.quiz.questions.map((q: any, qi: number) => (
-                          <div key={q.id} style={{ marginBottom: 12, paddingBottom: 12, borderBottom: qi < lesson.quiz.questions.length - 1 ? "1px solid #eef2f6" : "none" }}>
-                            <p style={{ fontWeight: 600, margin: "0 0 6px" }}>{qi + 1}. {q.question}</p>
-                            <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>
-                              {(Array.isArray(q.options) ? q.options : []).map((opt: any, oi: number) => (
-                                <li key={oi} style={{ fontSize: 13.5, color: "#475569", marginBottom: 2 }}>{opt}</li>
-                              ))}
-                            </ul>
+                        {!activeQuiz || activeQuiz.lessonId !== lesson.id ? (
+                          <div>
+                            <p style={{ fontWeight: 700, margin: "0 0 6px", color: "#153b65" }}>Module Quiz</p>
+                            <button onClick={() => startQuiz(lesson)} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 13, padding: "8px 18px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit" }}>Start Quiz</button>
                           </div>
-                        ))}
+                        ) : activeQuiz.lessonId === lesson.id && quizSubmitted ? (
+                          <div>
+                            <p style={{ fontWeight: 700, margin: "0 0 6px", color: "#153b65" }}>Quiz Result</p>
+                            <p style={{ margin: 0 }}>You scored <strong style={{ color: "#153b65" }}>{quizScore} / {activeQuiz.questions.length}</strong></p>
+                            <button onClick={() => { setActiveQuiz(null); setQuizSubmitted(false); setQuizAnswers({}); setQuizScore(0); }} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 13, padding: "8px 18px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit", marginTop: 10 }}>Retake Quiz</button>
+                          </div>
+                        ) : (
+                          <div>
+                            <p style={{ fontWeight: 700, margin: "0 0 8px", color: "#153b65" }}>Module Quiz</p>
+                            {activeQuiz.questions.map((q: any, qi: number) => (
+                              <div key={q.id} style={{ marginBottom: 12 }}>
+                                <p style={{ fontWeight: 600, margin: "0 0 4px" }}>{qi + 1}. {q.question}</p>
+                                {q.options.map((opt: string, oi: number) => (
+                                  <label key={oi} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, color: "#475569", marginBottom: 2, cursor: "pointer" }}>
+                                    <input type="radio" name={`quiz-q-${lesson.id}-${q.id}`} checked={quizAnswers[q.id] === opt} onChange={() => selectAnswer(q.id, opt)} />
+                                    {opt}
+                                  </label>
+                                ))}
+                              </div>
+                            ))}
+                            <button onClick={submitQuiz} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 13, padding: "8px 18px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit" }}>Submit Quiz</button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                  {!enrolled && (
-                    <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "6px 14px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit" }}>
-                      Enroll
-                    </button>
-                  )}
+                  {enrolled && (
+                      <button
+                        onClick={() => toggleLessonComplete(lesson.id)}
+                        style={{
+                          background: completedLessons.includes(lesson.id) ? "#153b65" : "transparent",
+                          color: completedLessons.includes(lesson.id) ? "#fff" : "#64748b",
+                          border: `1px solid ${completedLessons.includes(lesson.id) ? "#153b65" : "#e2e8f0"}`,
+                          fontWeight: 600,
+                          fontSize: 12,
+                          padding: "6px 14px",
+                          borderRadius: 999,
+                          cursor: "pointer",
+                          fontFamily: "inherit",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {completedLessons.includes(lesson.id) ? "✓ Completed" : "Mark Complete"}
+                      </button>
+                    )}
+                    {!enrolled && (
+                      <button onClick={enroll} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "6px 14px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit" }}>
+                        Enroll
+                      </button>
+                    )}
                 </div>
               ))}
             </div>

@@ -107,7 +107,7 @@ function ContentPageInner() {
   const [editModuleTitle, setEditModuleTitle] = useState("");
   const [editModuleOrder, setEditModuleOrder] = useState("");
 
-  const [editingLessonId, setEditingLessonId] = useState<number | null>(null);
+const [editingLessonId, setEditingLessonId] = useState<number | null>(null);
   const [editLessonTitle, setEditLessonTitle] = useState("");
   const [editLessonContentType, setEditLessonContentType] = useState("video");
   const [editLessonContentUrl, setEditLessonContentUrl] = useState("");
@@ -115,6 +115,14 @@ function ContentPageInner() {
   const [editLessonDuration, setEditLessonDuration] = useState("5");
   const [editLessonOrder, setEditLessonOrder] = useState("0");
   const [editLessonQuizJson, setEditLessonQuizJson] = useState("");
+
+  const [editingModuleQuizId, setEditingModuleQuizId] = useState<number | null>(null);
+  const [moduleQuizJson, setModuleQuizJson] = useState("");
+  const [creatingModuleQuiz, setCreatingModuleQuiz] = useState(false);
+  const [moduleQuizQuestions, setModuleQuizQuestions] = useState<Array<{ question: string; options: string[]; answer: string }>>([]);
+  const [moduleQuizLessonId, setModuleQuizLessonId] = useState<number | null>(null);
+  const [moduleQuizLoading, setModuleQuizLoading] = useState(false);
+  const [moduleQuizPreview, setModuleQuizPreview] = useState(false);
 
   const loadCourses = useCallback(async (adminEmail: string) => {
     setLoading(true);
@@ -344,6 +352,109 @@ if (d.ok) {
     } finally {
       setCreatingLesson(false);
     }
+  }
+
+  async function createModuleQuiz(moduleId: number) {
+    if (!selectedCourse) return;
+    setCreatingModuleQuiz(true);
+    setActionMsg("");
+    try {
+      const r = await fetch("/api/admin/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          moduleId,
+          title: "Module Quiz",
+          contentType: "quiz",
+          contentUrl: null,
+          content: null,
+          durationMins: 5,
+          order: 999,
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) {
+        setCreatingModuleQuiz(false);
+        setActionMsg("Module quiz created.");
+        await loadModules(selectedCourse.id, email);
+      } else {
+        setActionMsg(d.error || "Could not create module quiz.");
+        setCreatingModuleQuiz(false);
+      }
+    } catch {
+      setActionMsg("Could not reach the server.");
+      setCreatingModuleQuiz(false);
+    }
+  }
+
+  async function saveModuleQuiz(moduleId: number) {
+    const quizLesson = modules.find((m) => m.id === moduleId)?.lessons?.find((l) => l.contentType === "quiz");
+    if (!quizLesson) { setActionMsg("Quiz lesson not found."); return; }
+    try {
+      if (moduleQuizQuestions.length === 0) { setActionMsg("Add at least one question."); return; }
+      const r = await fetch("/api/admin/quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, lessonId: quizLesson.id, questions: moduleQuizQuestions }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) {
+        setActionMsg("Quiz saved.");
+        setEditingModuleQuizId(null);
+        setModuleQuizQuestions([]);
+        setModuleQuizLessonId(null);
+        await loadModules(selectedCourse!.id, email);
+      } else {
+        setActionMsg(d.error || "Could not save quiz.");
+      }
+    } catch (err) {
+      setActionMsg("Invalid quiz data.");
+    }
+  }
+
+  async function loadModuleQuiz(module: ModuleItem) {
+    const quizLesson = module.lessons?.find((l) => l.contentType === "quiz");
+    if (!quizLesson) return;
+    setModuleQuizLoading(true);
+    try {
+      const r = await fetch(`/api/admin/quiz?email=${encodeURIComponent(email)}&lessonId=${quizLesson.id}`);
+      const d = await r.json().catch(() => ({}));
+      if (d.ok && d.quiz) {
+        setModuleQuizLessonId(quizLesson.id);
+        setModuleQuizQuestions(d.quiz.questions.map((q: any) => ({ question: q.question, options: q.options, answer: q.answer })));
+        setEditingModuleQuizId(module.id);
+      }
+    } catch {
+      setActionMsg("Could not load quiz.");
+    } finally {
+      setModuleQuizLoading(false);
+    }
+  }
+
+  function updateQuizQuestion(qi: number, field: string, value: string | string[]) {
+    setModuleQuizQuestions((prev) => prev.map((q, i) => i === qi ? { ...q, [field]: value } as any : q));
+  }
+
+  function addQuizOption(qi: number) {
+    setModuleQuizQuestions((prev) => prev.map((q, i) => i === qi ? { ...q, options: [...q.options, ""] } as any : q));
+  }
+
+  function removeQuizOption(qi: number, oi: number) {
+    setModuleQuizQuestions((prev) => prev.map((q, i) => {
+      if (i !== qi) return q;
+      const options = q.options.filter((_, idx) => idx !== oi);
+      const answer = q.answer === q.options[oi] ? "" : q.answer;
+      return { ...q, options, answer };
+    }));
+  }
+
+  function addQuizQuestion() {
+    setModuleQuizQuestions((prev) => [...prev, { question: "", options: ["", "", "", ""], answer: "" }]);
+  }
+
+  function removeQuizQuestion(qi: number) {
+    setModuleQuizQuestions((prev) => prev.filter((_, i) => i !== qi));
   }
 
   async function updateLesson(id: number) {
@@ -764,9 +875,103 @@ if (d.ok) {
                                       <button onClick={() => deleteLesson(l.id, l.title)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, cursor: "pointer" }} className="es-btn">Delete</button>
                                     </div>
                                   )}
+                      </div>
+
+                      {m.lessons.some((l) => l.contentType === "quiz") ? (
+                        <div style={{ marginTop: 12, padding: 12, background: "#f8fafc", borderRadius: 10, border: "1px solid #e2e8f0" }}>
+                          <p style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", margin: "0 0 8px" }}>Module Quiz</p>
+{editingModuleQuizId === m.id ? (
+                            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                              <p style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", margin: "0 0 4px" }}>Module Quiz Questions</p>
+                              {moduleQuizPreview ? (
+                                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                                  <p style={{ fontSize: 13, color: "#64748b", margin: 0 }}>Preview - review before posting:</p>
+                                  {moduleQuizQuestions.map((q, qi) => (
+                                    <div key={qi} style={{ padding: 12, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10 }}>
+                                      <p style={{ fontWeight: 600, margin: "0 0 6px", fontSize: 13.5 }}>{qi + 1}. {q.question}</p>
+                                      <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>
+                                        {q.options.map((opt: string, oi: number) => (
+                                          <li key={oi} style={{ fontSize: 13, color: opt === q.answer ? "#153b65" : "#475569", fontWeight: opt === q.answer ? 700 : 400 }}>
+                                            {opt} {opt === q.answer ? "✓ (correct)" : ""}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  ))}
+                                  <div style={{ display: "flex", gap: 8 }}>
+                                    <button onClick={() => saveModuleQuiz(m.id)} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "8px 16px", borderRadius: 8, border: "none", cursor: creatingModuleQuiz ? "wait" : "pointer" }}>
+                                      {creatingModuleQuiz ? "Posting…" : "Post Quiz"}
+                                    </button>
+                                    <button onClick={() => setModuleQuizPreview(false)} style={{ background: "#fff", color: "#64748b", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 12, padding: "8px 16px", borderRadius: 8, cursor: "pointer" }}>Back to Edit</button>
+                                  </div>
                                 </div>
+                              ) : moduleQuizLoading ? (
+                                <p style={{ fontSize: 13, color: "#64748b" }}>Loading quiz…</p>
+                              ) : moduleQuizQuestions.length === 0 ? (
+                                <p style={{ fontSize: 13, color: "#64748b" }}>No questions yet. Click "Add Question" to add one.</p>
+                              ) : (
+                                moduleQuizQuestions.map((q, qi) => (
+                                  <div key={qi} style={{ padding: 12, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                                      <span style={{ fontSize: 12, fontWeight: 800, color: "#153b65" }}>Question {qi + 1}</span>
+                                      <button onClick={() => removeQuizQuestion(qi)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 11, padding: "2px 8px", borderRadius: 6, cursor: "pointer" }}>Remove</button>
+                                    </div>
+                                    <textarea
+                                      placeholder="Enter your question"
+                                      value={q.question}
+                                      onChange={(e) => updateQuizQuestion(qi, "question", e.target.value)}
+                                      rows={2}
+                                      style={{ ...inputStyle, width: "100%", fontSize: 13, resize: "vertical", fontFamily: "inherit" }}
+                                    />
+                                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                                        <span style={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>Choices (select the correct one from the dropdown)</span>
+                                        {q.options.map((opt: string, oi: number) => (
+                                          <div key={oi} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                            <input
+                                              value={opt}
+                                              onChange={(e) => updateQuizQuestion(qi, "options", q.options.map((o, idx) => idx === oi ? e.target.value : o) as any)}
+                                              placeholder={`Choice ${oi + 1}`}
+                                              style={{ ...inputStyle, width: "100%", fontSize: 13 }}
+                                            />
+                                            <button onClick={() => removeQuizOption(qi, oi)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 11, padding: "2px 8px", borderRadius: 6, cursor: "pointer", flexShrink: 0 }}>✕</button>
+                                          </div>
+                                        ))}
+                                        <button onClick={() => addQuizOption(qi)} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 11.5, padding: "4px 10px", borderRadius: 6, border: "none", cursor: "pointer", width: "100%", textAlign: "left" }}>+ Add Choice</button>
+                                        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+                                          <label style={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>Correct Answer:</label>
+                                          <select
+                                            value={q.answer}
+                                            onChange={(e) => updateQuizQuestion(qi, "answer", e.target.value)}
+                                            style={{ ...inputStyle, width: "100%", fontSize: 13 }}
+                                          >
+                                            <option value="">-- Select correct answer --</option>
+                                            {q.options.map((opt: string, oi: number) => (
+                                              <option key={oi} value={opt}>{opt || `Choice ${oi + 1}`}</option>
+                                            ))}
+                                          </select>
+                                        </div>
+                                      </div>
+                                  </div>
+                                ))
+                              )}
+                              <button onClick={addQuizQuestion} style={{ background: "#fff", color: "#153b65", fontWeight: 700, fontSize: 12, padding: "6px 14px", borderRadius: 8, border: "1px dashed #153b65", cursor: "pointer" }}>+ Add Question</button>
+                              <div style={{ display: "flex", gap: 8 }}>
+                                <button onClick={() => setModuleQuizPreview(true)} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 12, padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer" }}>Preview Quiz</button>
+                                <button onClick={() => { setEditingModuleQuizId(null); setModuleQuizQuestions([]); setModuleQuizLessonId(null); setModuleQuizPreview(false); }} style={{ background: "#fff", color: "#64748b", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 12, padding: "8px 16px", borderRadius: 8, cursor: "pointer" }}>Cancel</button>
                               </div>
-                            ))}
+                            </div>
+                          ) : (
+                            <button onClick={() => loadModuleQuiz(m)} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 12, padding: "6px 14px", borderRadius: 8, border: "none", cursor: "pointer", width: "100%" }}>Edit Quiz</button>
+                          )}
+                        </div>
+                      ) : (
+                        <div style={{ marginTop: 12, padding: 12, background: "#f8fafc", borderRadius: 10, border: "1px solid #e2e8f0" }}>
+                          <p style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", margin: "0 0 8px" }}>Module Quiz</p>
+                          <button onClick={() => createModuleQuiz(m.id)} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 12, padding: "6px 14px", borderRadius: 8, border: "none", cursor: "pointer", width: "100%" }}>Add Module Quiz</button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
                           </div>
                         ) : (
                           <p style={{ color: "#94a3b8", fontSize: 12.5, marginTop: 8, fontStyle: "italic" }}>No lessons yet. Add the first lesson for this module.</p>

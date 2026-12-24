@@ -6,13 +6,13 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request, { params }: { params: { slug: string } }) {
   try {
     const email = new URL(req.url).searchParams.get("email")?.trim() || null;
-const course = await withDbRetry(() =>
+  const course = await withDbRetry(() =>
   prisma.course.findUnique({
     where: { slug: params.slug },
     include: {
       modules: {
         orderBy: { order: "asc" },
-        include: { lessons: { orderBy: { order: "asc" } } },
+        include: { lessons: { orderBy: { order: "asc" }, include: { quiz: { include: { questions: true } } } } },
       },
     },
   })
@@ -37,7 +37,7 @@ const course = await withDbRetry(() =>
       }
     }
 
-const modules = course.modules.map((m) => ({
+    const modules = course.modules.map((m) => ({
   ...m,
   lessons: m.lessons.map((l) => ({
     id: l.id,
@@ -48,7 +48,17 @@ const modules = course.modules.map((m) => ({
     content: enrolled ? (l as any).content ?? null : null,
     durationMins: l.durationMins,
     order: l.order,
-    quiz: null,
+    quiz: enrolled && l.contentType === "quiz" && l.quiz
+      ? {
+          id: l.quiz.id,
+          questions: l.quiz.questions.map((q) => ({
+            id: q.id,
+            question: q.question,
+            options: JSON.parse(q.options),
+            answer: "", // hide correct answer from students
+          })),
+        }
+      : null,
   })),
 }));
 
