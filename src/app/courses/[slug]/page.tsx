@@ -288,6 +288,17 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
 
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 20px 80px" }}>
+      <button
+        onClick={() => router.back()}
+        style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#fff", color: "#153b65", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 14, padding: "8px 16px", borderRadius: 999, cursor: "pointer", marginBottom: 20, boxShadow: "0 1px 2px rgba(0,0,0,0.03)" }}
+        className="es-btn"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        Back
+      </button>
       {course.coverImage && (
         <img src={course.coverImage} alt={course.title} style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 16, marginBottom: 20, background: "#e2e8f0" }} />
       )}
