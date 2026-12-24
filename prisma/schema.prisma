@@ -4,12 +4,12 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "cockroachdb"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id           Int          @id @default(autoincrement())
+  id           Int          @id @default(sequence())
   name         String
   email        String       @unique
   password     String
@@ -26,36 +26,36 @@ model User {
 }
 
 model Course {
-  id          Int          @id @default(autoincrement())
-  slug        String       @unique
-  title       String
-  tagline     String
-  description String?
-  coverImage  String?
-  category    String
-  price       Int          @default(0)
-  rating      Float        @default(4.8)
-  students    Int          @default(0)
-  level       String?      @default("Beginner")
+  id           Int          @id @default(sequence())
+  slug         String       @unique
+  title        String
+  tagline      String
+  description  String?
+  coverImage   String?
+  category     String
+  price        Int          @default(0)
+  rating       Float        @default(4.8)
+  students     Int          @default(0)
+  level        String?      @default("Beginner")
   whatYouLearn String?
   requirements String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @default(now()) @updatedAt
-  enrollments Enrollment[]
-  modules     Module[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now()) @updatedAt
+  enrollments  Enrollment[]
+  modules      Module[]
 }
 
 model Module {
-  id        Int      @id @default(autoincrement())
-  courseId  Int
-  title     String
-  order     Int      @default(0)
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lessons   Lesson[]
+  id       Int      @id @default(sequence())
+  courseId Int
+  title    String
+  order    Int      @default(0)
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons  Lesson[]
 }
 
 model Lesson {
-  id           Int      @id @default(autoincrement())
+  id           Int      @id @default(sequence())
   moduleId     Int
   title        String
   contentType  String   @default("video") // video | document | quiz | text | assignment
@@ -67,26 +67,25 @@ model Lesson {
   quiz         Quiz?
 }
 
-
 model Quiz {
-  id        Int           @id @default(autoincrement())
-  lessonId  Int           @unique
+  id        Int            @id @default(sequence())
+  lessonId  Int            @unique
   questions QuizQuestion[]
-  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson    Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 }
 
 model QuizQuestion {
-  id       Int      @id @default(autoincrement())
+  id       Int    @id @default(sequence())
   quizId   Int
   question String
-  options  String   // JSON array of option strings
-  answer   String   // correct answer (option text or index)
-  order    Int      @default(0)
-  quiz     Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options  String // JSON array of option strings
+  answer   String // correct answer (option text or index)
+  order    Int    @default(0)
+  quiz     Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
 }
 
 model Enrollment {
-  id        Int      @id @default(autoincrement())
+  id        Int      @id @default(sequence())
   userId    Int
   courseId  Int
   createdAt DateTime @default(now())

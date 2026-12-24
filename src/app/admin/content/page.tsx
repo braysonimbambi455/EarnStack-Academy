@@ -758,63 +758,54 @@ if (d.ok) {
                         {m.lessons && m.lessons.length ? (
                           <div style={{ paddingTop: 10, borderTop: "1px dashed #e2e8f0", display: "flex", flexDirection: "column", gap: 6 }}>
                             {m.lessons.map((l) => (
-                              <div key={l.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 10px", background: "#f8fafc", borderRadius: 10, flexWrap: "wrap" }}>
-                                <div style={{ minWidth: 0, display: "flex", alignItems: "center", gap: 8 }}>
-                                  {l.contentType === "video" ? (
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                      <polygon points="5 3 19 12 5 21 5 3" />
-                                      <line x1="5" y1="3" x2="19" y2="12" />
-                                      <line x1="5" y1="21" x2="19" y2="12" />
-                                    </svg>
-                                  ) : l.contentType === "document" ? (
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                      <polyline points="14 2 14 8 20 8" />
-                                    </svg>
-                                  ) : l.contentType === "text" ? (
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                      <line x1="17" y1="10" x2="3" y2="10" />
-                                      <line x1="21" y1="6" x2="3" y2="6" />
-                                      <line x1="21" y1="14" x2="3" y2="14" />
-                                      <line x1="17" y1="18" x2="3" y2="18" />
-                                    </svg>
-) : l.contentType === "assignment" ? (
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                      <polyline points="14 2 14 8 20 8" />
-                                      <line x1="16" y1="13" x2="8" y2="13" />
-                                      <line x1="16" y1="17" x2="8" y2="17" />
-                                      <polyline points="10 9 9 9 8 9" />
-                                    </svg>
-                                  ) : l.contentType === "paragraph" ? (
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                      <line x1="3" y1="6" x2="21" y2="6" />
-                                      <line x1="3" y1="12" x2="15" y2="12" />
-                                      <line x1="3" y1="18" x2="18" y2="18" />
-                                    </svg>
-                                  ) : l.contentType === "image" ? (
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                                      <circle cx="8.5" cy="8.5" r="1.5" />
-                                      <polyline points="21 15 16 10 5 21" />
-                                    </svg>
-                                  ) : l.contentType === "audio" ? (
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                      <polygon points="6 3 18 12 6 21 6 3" />
-                                      <line x1="22" y1="9" x2="22" y2="15" />
-                                      <line x1="19" y1="12" x2="19" y2="12" />
-                                    </svg>
-                                  ) : (
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                      <circle cx="12" cy="12" r="10" />
-                                      <polygon points="12 6 12 12 16 14" />
-                                    </svg>
-                                  )}
-                                  <span style={{ fontWeight: 600, fontSize: 13.5, color: "#0f172a" }}>{l.title}</span>
-                                  {l.contentUrl && (
-                                    <a href={l.contentUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12.5, color: "#153b65", fontWeight: 600, textDecoration: "underline", marginLeft: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 160 }}>{l.contentUrl.length > 40 ? l.contentUrl.slice(0, 37) + "…" : l.contentUrl}</a>
-                                  )}
-                                  <span style={{ fontSize: 11.5, color: "#94a3b8", fontWeight: 600, marginLeft: 8 }}>{l.durationMins ?? 5} min</span>
+                              <div key={l.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 12px", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 10, flexWrap: "wrap", boxShadow: "0 1px 2px rgba(0,0,0,0.03)", transition: "all 0.15s ease" }}>
+                                <div style={{ minWidth: 0, display: "flex", alignItems: "center", gap: 10 }}>
+                                  <div style={{ width: 34, height: 34, borderRadius: 8, background: "#e9eef3", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                                    {l.contentType === "video" ? (
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <polygon points="5 3 19 12 5 21 5 3" /><line x1="5" y1="3" x2="19" y2="12" /><line x1="5" y1="21" x2="19" y2="12" />
+                                      </svg>
+                                    ) : l.contentType === "document" ? (
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" />
+                                      </svg>
+                                    ) : l.contentType === "text" ? (
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <line x1="17" y1="10" x2="3" y2="10" /><line x1="21" y1="6" x2="3" y2="6" /><line x1="21" y1="14" x2="3" y2="14" /><line x1="17" y1="18" x2="3" y2="18" />
+                                      </svg>
+                                    ) : l.contentType === "assignment" ? (
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" />
+                                      </svg>
+                                    ) : l.contentType === "paragraph" ? (
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="15" y2="12" /><line x1="3" y1="18" x2="18" y2="18" />
+                                      </svg>
+                                    ) : l.contentType === "image" ? (
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+                                      </svg>
+                                    ) : l.contentType === "audio" ? (
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <polygon points="6 3 18 12 6 21 6 3" /><line x1="22" y1="9" x2="22" y2="15" /><line x1="19" y1="12" x2="19" y2="12" />
+                                      </svg>
+                                    ) : (
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#153b65" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" /><polygon points="12 6 12 12 16 14" />
+                                      </svg>
+                                    )}
+                                  </div>
+                                  <div style={{ minWidth: 0 }}>
+                                    <span style={{ fontWeight: 600, fontSize: 13.5, color: "#0f172a", display: "block" }}>{l.title}</span>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b", fontWeight: 600, marginTop: 2 }}>
+                                      <span>{l.contentType}</span>
+                                      <span>·</span>
+                                      <span>{l.durationMins ?? 5} min</span>
+                                    </div>
+                                    {l.contentUrl && (
+                                      <a href={l.contentUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11.5, color: "#153b65", fontWeight: 600, textDecoration: "underline", marginLeft: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 170 }}>{l.contentUrl.length > 40 ? l.contentUrl.slice(0, 37) + "…" : l.contentUrl}</a>
+                                    )}
+                                  </div>
                                 </div>
                                 <div style={{ display: "flex", gap: 6, flexDirection: "column", alignItems: "flex-start" }} className="es-flex-col-mobile">
                                   {editingLessonId === l.id ? (
