@@ -286,6 +286,15 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
   const completedCount = completedLessons.length;
   const progressPercent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
+  function isLessonLocked(lessons: any[], index: number) {
+    const current = lessons[index];
+    const priorQuizzesFailed = lessons.slice(0, index).some((l) => l.contentType === "quiz" && !quizResults[l.id]?.passed);
+    if (!priorQuizzesFailed) return false;
+    // Allow retaking the quiz you just failed, but block everything else.
+    if (current.contentType === "quiz" && quizResults[current.id] && !quizResults[current.id].passed) return false;
+    return true;
+  }
+
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 20px 80px" }}>
       <button
@@ -388,10 +397,16 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
             </div>
             <h3 style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", margin: "0 0 12px" }} className="es-h2">{module.title}</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {module.lessons.map((lesson: any) => (
-                <div key={lesson.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", background: "#f8fafc", borderRadius: 12, border: enrolled ? "none" : "1px dashed #cbd5e1" }} className="es-lesson-row">
+              {module.lessons.map((lesson: any, li: number) => {
+                const locked = isLessonLocked(module.lessons, li);
+                return (
+                <div key={lesson.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", background: locked ? "#f1f5f9" : "#f8fafc", borderRadius: 12, border: enrolled ? "none" : "1px dashed #cbd5e1", opacity: locked ? 0.7 : 1 }} className="es-lesson-row">
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                    {lessonIcon(lesson.contentType)}
+                    {locked ? (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
+                    ) : lessonIcon(lesson.contentType)}
                     <span style={{ fontSize: 12.5, color: "#94a3b8", fontWeight: 600, minWidth: 20, textAlign: "center" }}>{lesson.order}</span>
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
@@ -407,12 +422,18 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
                         </>
                       )}
                     </p>
-                    {enrolled && lesson.content && (
+                    {!locked && enrolled && lesson.content && (
                       <div style={{ marginTop: 10, padding: "12px 14px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 14, lineHeight: 1.65, color: "#475569", whiteSpace: "pre-wrap" }}>
                         {lesson.content}
                       </div>
                     )}
-                    {enrolled && lesson.contentType === "quiz" && (() => {
+                    {locked && (
+                      <div style={{ marginTop: 10, padding: "12px 14px", background: "#fffbeb", border: "1px solid #fde047", borderRadius: 8, fontSize: 13, color: "#713f12", display: "flex", alignItems: "center", gap: 8 }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                        <span>Locked — pass the previous quiz at 80% or higher to continue.</span>
+                      </div>
+                    )}
+                    {!locked && enrolled && lesson.contentType === "quiz" && (() => {
                       const saved = quizResults[lesson.id];
                       const isActive = activeQuiz?.lessonId === lesson.id;
                       const cardStyle: React.CSSProperties = { background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "16px", fontSize: "14px", lineHeight: 1.6, color: "#334155", display: "flex", flexDirection: "column", gap: "12px", marginTop: "10px" };
@@ -525,7 +546,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
                       );
                     })()}
                   </div>
-                  {enrolled && (
+                  {enrolled && !locked && (
                       <button
                         onClick={() => toggleLessonComplete(lesson.id)}
                         style={{
@@ -550,7 +571,8 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
                       </button>
                     )}
                 </div>
-              ))}
+              );
+              })}
             </div>
           </div>
         ))}

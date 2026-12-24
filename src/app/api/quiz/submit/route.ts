@@ -3,7 +3,7 @@ import { prisma, withDbRetry } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const PASS_THRESHOLD_PERCENT = 60;
+const PASS_THRESHOLD_PERCENT = 80;
 
 type Outcome =
   | { error: string }

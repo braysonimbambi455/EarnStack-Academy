@@ -102,6 +102,8 @@ function ContentPageInner() {
   const [creatingLesson, setCreatingLesson] = useState(false);
   const [newLessonModuleId, setNewLessonModuleId] = useState<number | null>(null);
   const [newLessonQuizJson, setNewLessonQuizJson] = useState("");
+  const [newLessonQuestions, setNewLessonQuestions] = useState<Array<{ question: string; options: string[]; answer: string }>>([]);
+  const [savingLessonQuiz, setSavingLessonQuiz] = useState(false);
 
   const [editingModuleId, setEditingModuleId] = useState<number | null>(null);
   const [editModuleTitle, setEditModuleTitle] = useState("");
@@ -315,10 +317,40 @@ if (d.ok) {
     }
   }
 
+  function addLessonQuizQuestion() {
+    setNewLessonQuestions((prev) => [...prev, { question: "", options: ["", "", "", ""], answer: "" }]);
+  }
+
+  function updateLessonQuizQuestion(qi: number, field: string, value: string | string[]) {
+    setNewLessonQuestions((prev) => prev.map((q, i) => i === qi ? { ...q, [field]: value } as any : q));
+  }
+
+  function addLessonQuizOption(qi: number) {
+    setNewLessonQuestions((prev) => prev.map((q, i) => i === qi ? { ...q, options: [...q.options, ""] } as any : q));
+  }
+
+  function removeLessonQuizOption(qi: number, oi: number) {
+    setNewLessonQuestions((prev) => prev.map((q, i) => {
+      if (i !== qi) return q;
+      const options = q.options.filter((_, idx) => idx !== oi);
+      const answer = q.answer === q.options[oi] ? "" : q.answer;
+      return { ...q, options, answer };
+    }));
+  }
+
+  function removeLessonQuizQuestion(qi: number) {
+    setNewLessonQuestions((prev) => prev.filter((_, i) => i !== qi));
+  }
+
   async function createLesson(moduleId: number) {
     if (!newLessonTitle.trim()) { setActionMsg("Lesson title is required."); return; }
-    setCreatingLesson(true);
+setCreatingLesson(true);
     setActionMsg("");
+    if (newLessonContentType === "quiz" && newLessonQuestions.length === 0) {
+      setActionMsg("Add at least one quiz question.");
+      setCreatingLesson(false);
+      return;
+    }
     try {
       const r = await fetch("/api/admin/lessons", {
         method: "POST",
@@ -327,7 +359,7 @@ if (d.ok) {
           email,
           moduleId,
           title: newLessonTitle.trim(),
-          contentType: newLessonContentType,
+contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
           contentUrl: newLessonContentUrl.trim() || null,
           content: newLessonContent.trim() || null,
           durationMins: Number(newLessonDuration) || 5,
@@ -336,10 +368,24 @@ if (d.ok) {
       });
       const d = await r.json().catch(() => ({}));
       if (d.ok) {
+        if (newLessonContentType === "quiz" && newLessonQuestions.length > 0) {
+          const qr = await fetch("/api/admin/quiz", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, lessonId: d.lesson.id, questions: newLessonQuestions }),
+          });
+          const qd = await qr.json().catch(() => ({}));
+          if (!qd.ok) {
+            setActionMsg(qd.error || "Lesson created but the quiz could not be saved.");
+            setCreatingLesson(false);
+            return;
+          }
+        }
         setNewLessonTitle("");
         setNewLessonContentUrl("");
         setNewLessonContent("");
         setNewLessonQuizJson("");
+        setNewLessonQuestions([]);
         setNewLessonDuration("5");
         setNewLessonOrder("0");
         setNewLessonModuleId(null);
@@ -684,7 +730,7 @@ if (d.ok) {
                           </div>
                           <div style={{ width: "100%" }}>
                             <label style={{ ...labelStyle, fontSize: 12.5 }}>Type</label>
-<select value={newLessonContentType} onChange={(e) => setNewLessonContentType(e.target.value)} style={{ ...inputStyle, fontSize: 13 }}>
+<select value={newLessonContentType} onChange={(e) => { setNewLessonContentType(e.target.value); if (e.target.value !== "quiz") setNewLessonQuestions([]); }} style={{ ...inputStyle, fontSize: 13 }}>
                               <option value="video">Video</option>
                               <option value="document">Document</option>
                               <option value="text">Text Content</option>
@@ -707,19 +753,58 @@ if (d.ok) {
                               />
                             </div>
                           )}
-{newLessonContentType === "quiz" && (
-                            <div style={{ width: "100%" }}>
-                              <label style={{ ...labelStyle, fontSize: 12.5 }}>Quiz Questions (JSON format)</label>
-                              <textarea
-                                placeholder='[{"question":"What is 2+2?","options":["3","4","5","6"],"answer":"4"}]'
-                                value={newLessonQuizJson}
-                                onChange={(e) => setNewLessonQuizJson(e.target.value)}
-                                rows={6}
-                                style={{ ...inputStyle, fontSize: 13, resize: "vertical", fontFamily: "monospace" }}
-                              />
-                              <p style={hintStyle}>Paste a JSON array of questions. Each question needs: question, options (array), answer (correct option).</p>
+<div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
+                              <label style={{ ...labelStyle, fontSize: 12.5, marginBottom: 0 }}>Quiz Questions (type each question, choices, and the correct answer)</label>
+                              {newLessonQuestions.length === 0 ? (
+                                <p style={hintStyle}>No questions yet. Click "Add Question" to start building the quiz.</p>
+                              ) : (
+                                newLessonQuestions.map((q, qi) => (
+                                  <div key={qi} style={{ padding: 12, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                                      <span style={{ fontSize: 12, fontWeight: 800, color: "#153b65" }}>Question {qi + 1}</span>
+                                      <button onClick={() => removeLessonQuizQuestion(qi)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 11, padding: "2px 8px", borderRadius: 6, cursor: "pointer" }}>Remove</button>
+                                    </div>
+                                    <textarea
+                                      placeholder="Enter your question"
+                                      value={q.question}
+                                      onChange={(e) => updateLessonQuizQuestion(qi, "question", e.target.value)}
+                                      rows={2}
+                                      style={{ ...inputStyle, fontSize: 13, resize: "vertical", fontFamily: "inherit" }}
+                                    />
+                                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                                      <span style={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>Choices</span>
+                                      {q.options.map((opt: string, oi: number) => (
+                                        <div key={oi} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                          <input
+                                            value={opt}
+                                            onChange={(e) => updateLessonQuizQuestion(qi, "options", q.options.map((o, idx) => idx === oi ? e.target.value : o) as any)}
+                                            placeholder={`Choice ${oi + 1}`}
+                                            style={{ ...inputStyle, width: "100%", fontSize: 13 }}
+                                          />
+                                          <button onClick={() => removeLessonQuizOption(qi, oi)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 11, padding: "2px 8px", borderRadius: 6, cursor: "pointer", flexShrink: 0 }}>✕</button>
+                                        </div>
+                                      ))}
+                                      <button onClick={() => addLessonQuizOption(qi)} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 11.5, padding: "4px 10px", borderRadius: 6, border: "none", cursor: "pointer", width: "100%", textAlign: "left" }}>+ Add Choice</button>
+                                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+                                        <label style={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>Correct Answer:</label>
+                                        <select
+                                          value={q.answer}
+                                          onChange={(e) => updateLessonQuizQuestion(qi, "answer", e.target.value)}
+                                          style={{ ...inputStyle, width: "100%", fontSize: 13 }}
+                                        >
+                                          <option value="">-- Select correct answer --</option>
+                                          {q.options.map((opt: string, oi: number) => (
+                                            <option key={oi} value={opt}>{opt || `Choice ${oi + 1}`}</option>
+                                          ))}
+                                        </select>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))
+                              )}
+                              <button onClick={addLessonQuizQuestion} style={{ background: "#fff", color: "#153b65", fontWeight: 700, fontSize: 12, padding: "6px 14px", borderRadius: 8, border: "1px dashed #153b65", cursor: "pointer" }}>+ Add Question</button>
+                              <p style={hintStyle}>Students are graded server-side. They need 80% or better to pass and continue.</p>
                             </div>
-                          )}
                           {newLessonContentType === "paragraph" && (
                             <div style={{ width: "100%" }}>
                               <label style={{ ...labelStyle, fontSize: 12.5 }}>Paragraph Content</label>
@@ -751,7 +836,7 @@ if (d.ok) {
                             <label style={{ ...labelStyle, fontSize: 12.5 }}>URL (optional)</label>
                             <input placeholder="https://…" value={newLessonContentUrl} onChange={(e) => setNewLessonContentUrl(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
                           </div>
-                          <button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 800, fontSize: 15, padding: "12px 24px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap", alignSelf: "flex-start" }} className="es-btn">
+<button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 800, fontSize: 15, padding: "12px 24px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap", alignSelf: "flex-start" }} className="es-btn">
                             {creatingLesson ? "Adding…" : "Add Lesson"}
                           </button>
                         </form>
