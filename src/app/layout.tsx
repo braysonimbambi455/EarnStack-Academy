@@ -175,6 +175,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <a href="/about" style={{ color: "#cbd5e1", fontSize: 14, textDecoration: "none" }}>About</a>
                     <a href="/contact" style={{ color: "#cbd5e1", fontSize: 14, textDecoration: "none" }}>Contact</a>
+                    <a href="/terms" style={{ color: "#cbd5e1", fontSize: 14, textDecoration: "none" }}>Terms</a>
+                    <a href="/privacy" style={{ color: "#cbd5e1", fontSize: 14, textDecoration: "none" }}>Privacy</a>
                   </div>
                 </div>
               </div>
