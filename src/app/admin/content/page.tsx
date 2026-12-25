@@ -101,9 +101,7 @@ function ContentPageInner() {
   const [newLessonOrder, setNewLessonOrder] = useState("0");
   const [creatingLesson, setCreatingLesson] = useState(false);
   const [newLessonModuleId, setNewLessonModuleId] = useState<number | null>(null);
-  const [newLessonQuizJson, setNewLessonQuizJson] = useState("");
   const [newLessonQuestions, setNewLessonQuestions] = useState<Array<{ question: string; options: string[]; answer: string }>>([]);
-  const [savingLessonQuiz, setSavingLessonQuiz] = useState(false);
 
   const [editingModuleId, setEditingModuleId] = useState<number | null>(null);
   const [editModuleTitle, setEditModuleTitle] = useState("");
@@ -116,7 +114,6 @@ const [editingLessonId, setEditingLessonId] = useState<number | null>(null);
   const [editLessonContent, setEditLessonContent] = useState("");
   const [editLessonDuration, setEditLessonDuration] = useState("5");
   const [editLessonOrder, setEditLessonOrder] = useState("0");
-  const [editLessonQuizJson, setEditLessonQuizJson] = useState("");
 
   const [editingModuleQuizId, setEditingModuleQuizId] = useState<number | null>(null);
   const [moduleQuizJson, setModuleQuizJson] = useState("");
@@ -342,15 +339,14 @@ if (d.ok) {
     setNewLessonQuestions((prev) => prev.filter((_, i) => i !== qi));
   }
 
-  async function createLesson(moduleId: number) {
+function hasQuizQuestions() {
+    return newLessonQuestions.some((q) => q.question.trim() !== "");
+  }
+
+async function createLesson(moduleId: number) {
     if (!newLessonTitle.trim()) { setActionMsg("Lesson title is required."); return; }
-setCreatingLesson(true);
+    setCreatingLesson(true);
     setActionMsg("");
-    if (newLessonContentType === "quiz" && newLessonQuestions.length === 0) {
-      setActionMsg("Add at least one quiz question.");
-      setCreatingLesson(false);
-      return;
-    }
     try {
       const r = await fetch("/api/admin/lessons", {
         method: "POST",
@@ -359,7 +355,7 @@ setCreatingLesson(true);
           email,
           moduleId,
           title: newLessonTitle.trim(),
-contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
+contentType: hasQuizQuestions() ? "quiz" : newLessonContentType,
           contentUrl: newLessonContentUrl.trim() || null,
           content: newLessonContent.trim() || null,
           durationMins: Number(newLessonDuration) || 5,
@@ -368,11 +364,11 @@ contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
       });
       const d = await r.json().catch(() => ({}));
       if (d.ok) {
-        if (newLessonContentType === "quiz" && newLessonQuestions.length > 0) {
+        if (hasQuizQuestions()) {
           const qr = await fetch("/api/admin/quiz", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, lessonId: d.lesson.id, questions: newLessonQuestions }),
+            body: JSON.stringify({ email, lessonId: d.lesson.id, questions: newLessonQuestions.filter((q) => q.question.trim() !== "") }),
           });
           const qd = await qr.json().catch(() => ({}));
           if (!qd.ok) {
@@ -383,8 +379,7 @@ contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
         }
         setNewLessonTitle("");
         setNewLessonContentUrl("");
-        setNewLessonContent("");
-        setNewLessonQuizJson("");
+setNewLessonContent("");
         setNewLessonQuestions([]);
         setNewLessonDuration("5");
         setNewLessonOrder("0");
@@ -723,7 +718,7 @@ contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
                       </div>
 
                       <div style={{ marginTop: 8, paddingLeft: 20, borderLeft: "3px solid #e9eef3", display: "flex", flexDirection: "column", gap: 8 }}>
-                        <form onSubmit={(e) => { e.preventDefault(); createLesson(m.id); }} style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "stretch" }}>
+                        <form onSubmit={(e) => { e.preventDefault(); }} style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "stretch" }}>
                           <div>
                             <label style={{ ...labelStyle, fontSize: 12.5 }}>Lesson Title</label>
                             <input required placeholder="Lesson title" value={newLessonTitle} onChange={(e) => setNewLessonTitle(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
@@ -737,9 +732,8 @@ contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
                               <option value="paragraph">Paragraph</option>
                               <option value="image">Image</option>
                               <option value="audio">Audio</option>
-                              <option value="assignment">Assignment</option>
-                              <option value="quiz">Quiz</option>
-                            </select>
+<option value="assignment">Assignment</option>
+                             </select>
                           </div>
                           {(newLessonContentType === "text" || newLessonContentType === "assignment") && (
                             <div style={{ width: "100%" }}>
@@ -836,7 +830,7 @@ contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
                             <label style={{ ...labelStyle, fontSize: 12.5 }}>URL (optional)</label>
                             <input placeholder="https://…" value={newLessonContentUrl} onChange={(e) => setNewLessonContentUrl(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
                           </div>
-<button type="submit" disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 800, fontSize: 15, padding: "12px 24px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap", alignSelf: "flex-start" }} className="es-btn">
+<button type="button" onClick={() => createLesson(m.id)} disabled={creatingLesson || !newLessonTitle.trim() || newLessonModuleId !== null} style={{ background: "#cba96d", color: "#0a284e", fontWeight: 800, fontSize: 15, padding: "12px 24px", borderRadius: 999, border: "none", cursor: creatingLesson ? "wait" : "pointer", whiteSpace: "nowrap", alignSelf: "flex-start" }} className="es-btn">
                             {creatingLesson ? "Adding…" : "Add Lesson"}
                           </button>
                         </form>
@@ -904,9 +898,8 @@ contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
                                         <option value="paragraph">Paragraph</option>
                                         <option value="image">Image</option>
                                         <option value="audio">Audio</option>
-                                        <option value="assignment">Assignment</option>
-                                        <option value="quiz">Quiz</option>
-                                      </select>
+<option value="assignment">Assignment</option>
+                                       </select>
                                       {(editLessonContentType === "text" || editLessonContentType === "assignment" || editLessonContentType === "paragraph") && (
                                         <textarea
                                           value={editLessonContent || (l.content || "")}
@@ -915,16 +908,7 @@ contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
                                           rows={5}
                                           style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6, resize: "vertical", fontFamily: "inherit" }}
                                         />
-                                      )}
-                                      {editLessonContentType === "quiz" && (
-                                        <textarea
-                                          value={editLessonQuizJson}
-                                          onChange={(e) => setEditLessonQuizJson(e.target.value)}
-                                          placeholder='[{"question":"What is 2+2?","options":["3","4","5","6"],"answer":"4"}]'
-                                          rows={5}
-                                          style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6, resize: "vertical", fontFamily: "monospace" }}
-                                        />
-                                      )}
+)}
                                       {editLessonContentType === "image" && (
                                         <input
                                           value={editLessonContentUrl || (l.contentUrl || "")}
@@ -943,11 +927,11 @@ contentType: newLessonQuestions.length > 0 ? "quiz" : newLessonContentType,
                                       )}
                                       <input type="number" min="0" step="1" value={editLessonDuration || l.durationMins || 5} onChange={(e) => setEditLessonDuration(e.target.value)} style={{ ...inputStyle, width: "100%", fontSize: 12.5, marginBottom: 6 }} />
                                       <button onClick={() => updateLesson(l.id)} style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, border: "none", cursor: "pointer" }} className="es-btn">Save</button>
-                                      <button onClick={() => { setEditingLessonId(null); setEditLessonTitle(""); setEditLessonContentUrl(""); setEditLessonContent(""); setEditLessonQuizJson(""); setEditLessonContentType("video"); setEditLessonDuration("5"); }} style={{ background: "#fff", color: "#64748b", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, cursor: "pointer" }} className="es-btn">Cancel</button>
+                                      <button onClick={() => { setEditingLessonId(null); setEditLessonTitle(""); setEditLessonContentUrl(""); setEditLessonContent(""); setEditLessonContentType("video"); setEditLessonDuration("5"); }} style={{ background: "#fff", color: "#64748b", border: "1px solid #e2e8f0", fontWeight: 700, fontSize: 12, padding: "4px 10px", borderRadius: 6, cursor: "pointer" }} className="es-btn">Cancel</button>
                                     </div>
                                   ) : (
                                     <div style={{ display: "flex", gap: 6, flexDirection: "row" }} className="es-flex-col-mobile">
-                                      <button onClick={() => { setEditingLessonId(l.id); setEditLessonTitle(l.title); setEditLessonContentUrl(l.contentUrl || ""); setEditLessonContent(l.content || ""); setEditLessonContentType(l.contentType); setEditLessonDuration(String(l.durationMins || 5)); setEditLessonQuizJson(""); if (l.contentType === "quiz") { fetch(`/api/admin/quiz?email=${encodeURIComponent(email)}&lessonId=${l.id}`).then(r => r.json()).then(d => { if (d.ok && d.quiz) { setEditLessonQuizJson(JSON.stringify(d.quiz.questions, null, 2)); } }).catch(() => {}); } }} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, border: "none", cursor: "pointer" }} className="es-btn">Edit</button>
+                                      <button onClick={() => { setEditingLessonId(l.id); setEditLessonTitle(l.title); setEditLessonContentUrl(l.contentUrl || ""); setEditLessonContent(l.content || ""); setEditLessonContentType(l.contentType); setEditLessonDuration(String(l.durationMins || 5)); }} style={{ background: "#e9eef3", color: "#153b65", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, border: "none", cursor: "pointer" }} className="es-btn">Edit</button>
                                       <button onClick={() => deleteLesson(l.id, l.title)} style={{ background: "#fff", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, fontSize: 12.5, padding: "6px 12px", borderRadius: 999, cursor: "pointer" }} className="es-btn">Delete</button>
                                     </div>
                                   )}
