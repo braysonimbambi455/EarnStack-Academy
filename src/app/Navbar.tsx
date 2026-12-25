@@ -1,11 +1,31 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const check = () => setLoggedIn(!!localStorage.getItem("email"));
+    check();
+    window.addEventListener("storage", check);
+    return () => window.removeEventListener("storage", check);
+  }, []);
 
   const toggleMenu = () => setMenuOpen((prev) => !prev);
   const closeMenu = () => setMenuOpen(false);
+  const logout = () => {
+    localStorage.removeItem("email");
+    localStorage.removeItem("user");
+    localStorage.removeItem("avatar");
+    setLoggedIn(false);
+    window.location.href = "/";
+  };
+
+  const baseLinks = ["Courses:/courses", "About:/about", "Contact:/contact"];
+  const authLinks = loggedIn
+    ? ["Dashboard:/dashboard", "Settings:/settings"]
+    : ["Sign Up:/signup", "Log In:/login"];
 
   return (
     <nav style={{ borderBottom: "1px solid #e2e8f0", background: "rgba(245,244,242,0.85)", backdropFilter: "blur(10px)", position: "sticky", top: 0, zIndex: 50 }}>
@@ -20,11 +40,14 @@ export default function Navbar() {
             <span></span>
             <span></span>
           </button>
-          <div className={`es-nav-links ${menuOpen ? "es-open" : ""}`} style={{ display: "flex", gap: 20, fontSize: 14, fontWeight: 500 }}>
-            {["Courses:/courses","About:/about","Contact:/contact","Dashboard:/dashboard","Sign Up:/signup","Log In:/login"].map((x) => {
+          <div className={`es-nav-links ${menuOpen ? "es-open" : ""}`} style={{ display: "flex", gap: 20, fontSize: 14, fontWeight: 500, alignItems: "center" }}>
+            {[...baseLinks, ...authLinks].map((x) => {
               const [label, href] = x.split(":");
               return <a key={href} href={href} onClick={closeMenu} style={{ color: "#475569", textDecoration: "none" }}>{label}</a>;
             })}
+            {loggedIn && (
+              <button onClick={logout} style={{ background: "none", border: "none", color: "#b91c1c", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit", padding: 0 }}>Log Out</button>
+            )}
           </div>
         </div>
       </div>
