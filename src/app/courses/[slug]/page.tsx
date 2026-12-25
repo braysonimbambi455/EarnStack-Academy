@@ -378,7 +378,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
             <div style={{ width: `${progressPercent}%`, height: "100%", background: "linear-gradient(90deg, #153b65, #cba96d)", borderRadius: 999, transition: "width 0.3s ease" }} />
           </div>
           {progressPercent === 100 && (
-            <p style={{ fontSize: 13, color: "#153b65", fontWeight: 600, margin: "8px 0 0" }}>🎉 Course completed!</p>
+            <p style={{ fontSize: 13, color: "#153b65", fontWeight: 600, margin: "8px 0 0" }}>🎉 Course completed! <a href={`/certificate/${params.slug}`} style={{ color: "#cba96d", fontWeight: 700, textDecoration: "underline", marginLeft: 8 }}>View Certificate</a></p>
           )}
         </div>
       )}
