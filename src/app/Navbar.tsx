@@ -49,6 +49,28 @@ export default function Navbar() {
             <ThemeToggle />
             {[...authLinks].map((x) => {
               const [label, href] = x.split(":");
+              if (label === "Sign Up") {
+                return (
+                  <a
+                    key={href}
+                    href={href}
+                    onClick={closeMenu}
+                    style={{
+                      background: "#153b65",
+                      color: "#fff",
+                      fontWeight: 700,
+                      fontSize: 14,
+                      padding: "8px 18px",
+                      borderRadius: 999,
+                      textDecoration: "none",
+                      boxShadow: "0 4px 12px rgba(21,59,101,0.25)",
+                    }}
+                    className="es-btn"
+                  >
+                    {label}
+                  </a>
+                );
+              }
               return <a key={href} href={href} onClick={closeMenu} style={{ color: "#475569", textDecoration: "none" }}>{label}</a>;
             })}
             {loggedIn && (
