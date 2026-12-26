@@ -54,7 +54,10 @@ export default function Login() {
         <button type="submit" style={{ background: "#153b65", color: "#fff", fontWeight: 700, fontSize: 16, padding: "12px 28px", borderRadius: 999, border: "none", cursor: "pointer", boxShadow: "0 10px 30px rgba(21,59,101,0.3)", fontFamily: "inherit" }}>Log In</button>
       </form>
       {msg && <p role="alert" style={{ marginTop: 16, background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", fontWeight: 500, fontSize: 14, padding: "12px 16px", borderRadius: 12 }}>{msg}</p>}
-      <p style={{ marginTop: 16, fontSize: 14, color: "#64748b", textAlign: "center" }}>No account? <a href="/signup" style={{ color: "#153b65", fontWeight: 600, textDecoration: "none" }}>Sign up</a></p>
+      <p style={{ marginTop: 12, fontSize: 14, color: "#64748b", textAlign: "center" }}>
+        <a href="/forgot-password" style={{ color: "#153b65", fontWeight: 600, textDecoration: "none" }}>Forgot password?</a>
+      </p>
+      <p style={{ marginTop: 8, fontSize: 14, color: "#64748b", textAlign: "center" }}>No account? <a href="/signup" style={{ color: "#153b65", fontWeight: 600, textDecoration: "none" }}>Sign up</a></p>
     </div>
   );
 }
