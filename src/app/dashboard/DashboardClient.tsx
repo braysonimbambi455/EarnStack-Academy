@@ -12,6 +12,7 @@ type CourseItem = {
   price: number;
   rating: number;
   students: number;
+  totalLessons?: number;
 };
 
 type Profile = {
@@ -58,6 +59,7 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [progress, setProgress] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const u = localStorage.getItem("user");
@@ -87,7 +89,22 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
         .then((r) => r.json().catch(() => ({})))
         .then((d) => {
           setDbOk();
-          if (d.ok && Array.isArray(d.courses)) setCourses(d.courses);
+          if (d.ok && Array.isArray(d.courses)) {
+            const mapped = d.courses.map((c: any) => ({
+              ...c,
+              totalLessons: (c.modules || []).reduce((a: number, m: any) => a + (m.lessons?.length || 0), 0),
+            }));
+            setCourses(mapped);
+            const p: Record<string, number> = {};
+            for (const c of mapped) {
+              try {
+                const saved = localStorage.getItem(`course-progress-${c.slug}`);
+                const arr = saved ? JSON.parse(saved) : [];
+                p[c.slug] = Array.isArray(arr) ? arr.length : 0;
+              } catch { p[c.slug] = 0; }
+            }
+            setProgress(p);
+          }
         })
         .catch(() => setDbDown("Unable to reach the database. Please try again."));
 
@@ -207,6 +224,22 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
         {enrolledFlag ? (
           <>
             <span style={{ background: "#153b65", color: "#fff", fontSize: 12.5, fontWeight: 700, padding: "5px 12px", borderRadius: 999 }}>Enrolled</span>
+            {(() => {
+              const done = progress[c.slug] || 0;
+              const total = c.totalLessons || 0;
+              const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+              return total > 0 ? (
+                <div style={{ width: "100%", marginTop: 4 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#64748b", marginBottom: 4 }}>
+                    <span>Progress</span>
+                    <span style={{ fontWeight: 600, color: "#153b65" }}>{done}/{total} · {pct}%</span>
+                  </div>
+                  <div style={{ height: 6, background: "#e2e8f0", borderRadius: 999, overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg, #153b65, #cba96d)", borderRadius: 999 }} />
+                  </div>
+                </div>
+              ) : null;
+            })()}
             <button onClick={() => unenroll(c.slug)} style={{ background: "transparent", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 600, padding: "5px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5 }}>
               Unenroll
             </button>

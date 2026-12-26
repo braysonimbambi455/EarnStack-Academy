@@ -18,6 +18,7 @@ export default async function CoursesPage() {
       price: c.price,
       rating: c.rating,
       students: c.students,
+      totalLessons: (c as any).modules?.reduce((a: number, m: any) => a + (m.lessons?.length || 0), 0) || 0,
     }));
   } catch {
     dbError = "The database is temporarily unavailable (it may be waking up). Please refresh in a few seconds.";
