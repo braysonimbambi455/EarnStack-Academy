@@ -14,7 +14,7 @@ export default async function About() {
           About EarnStack Academy
         </h1>
         <p style={{ color: "#475569", fontSize: 18, lineHeight: 1.6, maxWidth: 700, margin: "0 auto" }}>
-          A free learning platform for developers — helping you learn real-world skills, build, and earn online.
+          A free learning platform for everyone — helping you learn real-world skills, build, and earn online.
         </p>
       </section>
 
@@ -23,13 +23,13 @@ export default async function About() {
           <div style={{ flex: "1 1 340px", minWidth: 0 }}>
             <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 16px", letterSpacing: "-0.5px" }}>Who We Are</h2>
             <p style={{ color: "#334155", fontSize: 16, lineHeight: 1.7, margin: "0 0 16px" }}>
-              EarnStack Academy is a free learning platform for developers, focused on real-world skills across web development, freelancing, marketing, and earning money online. Every course is <strong>100% free</strong>, so anyone can start learning, building, and growing their career without paying for access.
+              EarnStack Academy is a free learning platform for everyone, focused on real-world skills across web development, freelancing, marketing, and earning money online. Every course is <strong>100% free</strong>, so anyone can start learning, building, and growing their career without paying for access.
             </p>
             <p style={{ color: "#334155", fontSize: 16, lineHeight: 1.7, margin: "0 0 16px" }}>
               Our catalogue covers everything from building production SaaS apps with Next.js, to landing your first freelance client, to turning your skills into income — <strong>{courses.length} practical courses</strong> across <strong>{categories} topics</strong>, with <strong>{totalStudents.toLocaleString("en-US")}+ course enrollments</strong> so far.
             </p>
             <p style={{ color: "#334155", fontSize: 16, lineHeight: 1.7, margin: "0 0 24px" }}>
-              We help developers learn real-world skills, earn money online, and market themselves. Whether you are taking your first step into tech or ready to turn your skills into income, EarnStack gives you the practical foundation to learn, build, and earn.
+              We help everyone learn real-world skills, earn money online, and market themselves. Whether you are taking your first step into tech or ready to turn your skills into income, EarnStack gives you the practical foundation to learn, build, and earn.
             </p>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#fff", borderRadius: 999, padding: "10px 20px", boxShadow: "0 1px 2px rgba(0,0,0,0.05)", fontSize: 14, fontWeight: 500, color: "#0f172a", lineHeight: 1.5 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cba96d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
@@ -43,7 +43,7 @@ export default async function About() {
           <div style={{ flex: "1 1 320px", minWidth: 0, borderRadius: 24, overflow: "hidden", boxShadow: "0 20px 35px -12px rgba(15,23,42,0.15)" }}>
             <img
               src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop"
-              alt="Developers learning together around a laptop"
+              alt="Learners learning together around a laptop"
               style={{ width: "100%", height: "100%", display: "block", objectFit: "cover", aspectRatio: "3 / 2", background: "#e2e8f0" }}
             />
           </div>

@@ -167,7 +167,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <span style={{ color: "#fff", fontWeight: 800, fontSize: 18, letterSpacing: "-0.3px" }}>EarnStack Academy</span>
                 </div>
                 <p style={{ fontSize: 14, lineHeight: 1.6, margin: 0, color: "#cbd5e1" }}>
-                  Free, practical courses for developers. Learn real-world skills, build projects, and earn with your craft.
+                  Free, practical courses for everyone. Learn real-world skills, build projects, and earn with your craft.
                 </p>
               </div>
               <div style={{ display: "flex", gap: 48, flexWrap: "wrap" }}>

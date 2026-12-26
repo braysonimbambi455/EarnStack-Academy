@@ -28,7 +28,7 @@ function FeatureIcon({ children }: { children: React.ReactNode }) {
 const faqs = [
   {
     q: "What exactly is EarnStack Academy?",
-    a: "EarnStack Academy is a free learning platform for developers. We publish practical courses on web development, freelancing, marketing yourself, and earning money online with your skills.",
+    a: "EarnStack Academy is a free learning platform for everyone. We publish practical courses on web development, freelancing, marketing yourself, and earning money online with your skills.",
   },
   {
     q: "Is EarnStack really free?",
@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     q: "What skills will I learn?",
-    a: "In-demand, real-world skills: building production apps with tools like Next.js, freelancing and landing clients, marketing yourself as a developer, and turning your skills into income online.",
+    a: "In-demand, real-world skills: building production apps with tools like Next.js, freelancing and landing clients, marketing yourself, and turning your skills into income online.",
   },
   {
     q: "How do I get started?",
@@ -132,7 +132,7 @@ export default async function Home() {
             Build Your Skills for Free.
           </h1>
           <p style={{ color: "#475569", fontSize: 20, lineHeight: 1.6, maxWidth: 680, margin: "20px auto 32px" }}>
-            Advance your career by learning in-demand skills in Web Development, Freelancing, Marketing, and Earning Online. Real-world skills for software developers — 100% free courses.
+            Advance your career by learning in-demand skills in Web Development, Freelancing, Marketing, and Earning Online. Real-world skills for everyone — 100% free courses.
           </p>
           <a href="/courses" style={{ display: "inline-block", background: "#cba96d", color: "#0a284e", fontWeight: 700, fontSize: 17, padding: "16px 36px", borderRadius: 12, textDecoration: "none", boxShadow: "0 10px 30px rgba(203,169,109,0.35)" }}>
             Start Learning Now (it&apos;s free)
@@ -142,7 +142,7 @@ export default async function Home() {
         <div style={{ maxWidth: 1000, margin: "48px auto 0" }}>
           <img
             src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1600&auto=format&fit=crop"
-            alt="Developers collaborating around laptops while learning to code"
+            alt="Learners collaborating around laptops while learning"
             style={{ width: "100%", display: "block", borderRadius: "16px 16px 0 0", aspectRatio: "2 / 1", objectFit: "cover", background: "#e2e8f0" }}
           />
         </div>
