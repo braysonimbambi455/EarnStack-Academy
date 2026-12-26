@@ -148,6 +148,26 @@ export default async function Home() {
         </div>
       </section>
 
+      <section style={{ background: "#fff", padding: "64px 20px" }} className="es-section-pad">
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 8px", textAlign: "center", letterSpacing: "-0.5px" }} className="es-h2">How it works</h2>
+          <p style={{ color: "#64748b", fontSize: 15, textAlign: "center", margin: "0 0 40px" }}>Get started in three simple steps.</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 24 }} className="es-grid-3">
+            {[
+              { step: "1", title: "Browse", text: "Explore our free courses across web development, freelancing, marketing, and more. Find the skills that match your goals." },
+              { step: "2", title: "Enroll", text: "Create a free account and enroll in any course with one click. No payment, no subscription — ever." },
+              { step: "3", title: "Learn at your pace", text: "Watch lessons, take quizzes, track your progress, and earn a certificate when you finish." },
+            ].map((s) => (
+              <div key={s.step} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 16, padding: 28, textAlign: "center" }}>
+                <div style={{ width: 48, height: 48, borderRadius: "50%", background: "#153b65", color: "#cba96d", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 20, margin: "0 auto 16px" }}>{s.step}</div>
+                <h3 style={{ fontSize: 19, fontWeight: 700, color: "#0f172a", margin: "0 0 10px" }}>{s.title}</h3>
+                <p style={{ fontSize: 15, lineHeight: 1.65, color: "#475569", margin: 0 }}>{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section style={{ borderBottom: "1px solid #e2e8f0", background: "#fff" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "40px 20px", textAlign: "center" }} className="es-section-pad">
           <p style={{ color: "#475569", fontSize: 16, margin: "0 0 24px" }}>
