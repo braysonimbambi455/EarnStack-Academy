@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDb } from "@/components/db-provider";
+import { addNotification } from "@/lib/notifications";
 
 type CourseItem = {
   id: number;
@@ -104,6 +105,24 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
               } catch { p[c.slug] = 0; }
             }
             setProgress(p);
+
+            // Notifications: new courses + completions
+            if (e) {
+              const seen: string[] = JSON.parse(localStorage.getItem("seen-courses") || "[]");
+              const newOnes = mapped.filter((c: any) => !seen.includes(c.slug));
+              for (const c of newOnes) addNotification(e, { title: "New course available", body: c.title });
+              localStorage.setItem("seen-courses", JSON.stringify(mapped.map((c: any) => c.slug)));
+              const notified: string[] = JSON.parse(localStorage.getItem("completed-notified") || "[]");
+              for (const c of mapped) {
+                const done = p[c.slug] || 0;
+                const total = c.totalLessons || 0;
+                if (total > 0 && done >= total && !notified.includes(c.slug)) {
+                  addNotification(e, { title: "Course completed", body: `You finished ${c.title}` });
+                  notified.push(c.slug);
+                }
+              }
+              localStorage.setItem("completed-notified", JSON.stringify(notified));
+            }
           }
         })
         .catch(() => setDbDown("Unable to reach the database. Please try again."));

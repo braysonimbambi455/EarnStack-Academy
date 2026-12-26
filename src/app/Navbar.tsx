@@ -1,13 +1,23 @@
 "use client";
 import { useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
+import { getNotifications, markAllRead, unreadCount, type Notification } from "@/lib/notifications";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [email, setEmail] = useState("");
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifs, setNotifs] = useState<Notification[]>([]);
+  const [unread, setUnread] = useState(0);
 
   useEffect(() => {
-    const check = () => setLoggedIn(!!localStorage.getItem("email"));
+    const check = () => {
+      const e = localStorage.getItem("email") || "";
+      setLoggedIn(!!e);
+      setEmail(e);
+      if (e) { setNotifs(getNotifications(e)); setUnread(unreadCount(e)); }
+    };
     check();
     window.addEventListener("storage", check);
     return () => window.removeEventListener("storage", check);
@@ -21,6 +31,10 @@ export default function Navbar() {
     localStorage.removeItem("avatar");
     setLoggedIn(false);
     window.location.href = "/";
+  };
+  const openNotifs = () => {
+    setNotifOpen((v) => !v);
+    if (email && !notifOpen) { markAllRead(email); setUnread(0); setNotifs(getNotifications(email)); }
   };
 
   const baseLinks = ["Courses:/courses", "About:/about", "Contact:/contact"];
@@ -47,6 +61,26 @@ export default function Navbar() {
               return <a key={href} href={href} onClick={closeMenu} style={{ color: "#475569", textDecoration: "none" }}>{label}</a>;
             })}
             <ThemeToggle />
+            {loggedIn && (
+              <div style={{ position: "relative" }}>
+                <button onClick={openNotifs} aria-label="Notifications" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, position: "relative", padding: 4 }}>
+                  🔔
+                  {unread > 0 && <span style={{ position: "absolute", top: 0, right: 0, background: "#b91c1c", color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 999, padding: "1px 5px" }}>{unread}</span>}
+                </button>
+                {notifOpen && (
+                  <div style={{ position: "absolute", right: 0, top: 36, width: 300, maxHeight: 360, overflowY: "auto", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, boxShadow: "0 8px 24px rgba(0,0,0,0.12)", zIndex: 100, padding: 8 }}>
+                    {notifs.length === 0 ? (
+                      <p style={{ color: "#64748b", fontSize: 13, padding: 12, margin: 0 }}>No notifications yet.</p>
+                    ) : notifs.map((n) => (
+                      <div key={n.id} style={{ padding: 10, borderBottom: "1px solid #f1f5f9" }}>
+                        <p style={{ margin: 0, fontWeight: 700, fontSize: 13, color: "#0f172a" }}>{n.title}</p>
+                        <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748b" }}>{n.body}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             {[...authLinks].map((x) => {
               const [label, href] = x.split(":");
               if (label === "Sign Up") {
