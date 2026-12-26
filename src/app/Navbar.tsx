@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,7 +26,7 @@ export default function Navbar() {
   const baseLinks = ["Courses:/courses", "About:/about", "Contact:/contact"];
   const authLinks = loggedIn
     ? ["Dashboard:/dashboard", "Settings:/settings"]
-    : ["Sign Up:/signup", "Log In:/login"];
+    : ["Log In:/login", "Sign Up:/signup"];
 
   return (
     <nav style={{ borderBottom: "1px solid #e2e8f0", background: "rgba(245,244,242,0.85)", backdropFilter: "blur(10px)", position: "sticky", top: 0, zIndex: 50 }}>
@@ -41,7 +42,12 @@ export default function Navbar() {
             <span></span>
           </button>
           <div className={`es-nav-links ${menuOpen ? "es-open" : ""}`} style={{ display: "flex", gap: 20, fontSize: 14, fontWeight: 500, alignItems: "center" }}>
-            {[...baseLinks, ...authLinks].map((x) => {
+            {[...baseLinks].map((x) => {
+              const [label, href] = x.split(":");
+              return <a key={href} href={href} onClick={closeMenu} style={{ color: "#475569", textDecoration: "none" }}>{label}</a>;
+            })}
+            <ThemeToggle />
+            {[...authLinks].map((x) => {
               const [label, href] = x.split(":");
               return <a key={href} href={href} onClick={closeMenu} style={{ color: "#475569", textDecoration: "none" }}>{label}</a>;
             })}

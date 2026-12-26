@@ -9,8 +9,9 @@ export const metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <style>
+<head>
+    <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();` }} />
+    <style>
           {`
             @media (max-width: 640px) {
               .es-nav-links {
@@ -143,6 +144,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 display: none !important;
               }
             }
+          .dark body { background: #0f172a !important; color: #e2e8f0 !important; }
+            .dark { --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --border: #334155; }
+            .dark nav { background: rgba(15,23,42,0.85) !important; border-color: #334155 !important; }
+            .dark nav span, .dark nav a { color: #cbd5e1 !important; }
+            .dark footer { background: #020617 !important; }
+            .dark main { background: #0f172a; }
+            .dark input, .dark textarea, .dark select { background: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }
           `}
         </style>
       </head>
