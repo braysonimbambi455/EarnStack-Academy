@@ -212,6 +212,11 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
   if (!user) return null;
 
   const enrolledCourses = courses.filter((c) => enrolled.includes(c.slug));
+const completedCourses = enrolledCourses.filter((c) => {
+  const done = progress[c.slug] || 0;
+  const total = c.totalLessons || 0;
+  return total > 0 && done >= total;
+});
   const available = courses.filter((c) => !enrolled.includes(c.slug));
   const enrolledTopics = new Set(enrolledCourses.map((c) => c.category)).size;
   const displayName = profile?.fullName || profile?.name || user;
@@ -363,6 +368,25 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
             <p style={{ color: "#64748b", fontSize: 15, margin: "0 0 14px" }}>No courses yet. Enroll in a free course below to get started.</p>
             <a href="/courses" style={{ color: "#153b65", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Browse all courses →</a>
           </div>
+        )}
+
+        {completedCourses.length > 0 && (
+          <>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
+              <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }} className="es-h2">My Certificates</h2>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "#8a6d2f", background: "#f5f4f2", border: "1px solid #e6dbc5", padding: "4px 12px", borderRadius: 999 }}>{completedCourses.length} earned</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16, marginBottom: 44 }} className="es-course-card">
+              {completedCourses.map((c) => (
+                <div key={c.id} style={{ ...cardStyle, padding: 22, display: "flex", flexDirection: "column", gap: 8 }}>
+                  <span style={{ alignSelf: "flex-start", background: "#f5f4f2", color: "#8a6d2f", fontWeight: 600, fontSize: 12, padding: "4px 10px", borderRadius: 999, border: "1px solid #e6dbc5" }}>Certificate</span>
+                  <h3 style={{ fontWeight: 700, margin: 0, color: "#0f172a", fontSize: 17 }}>{c.title}</h3>
+                  <p style={{ margin: 0, color: "#64748b", fontSize: 13.5 }}>Course completed</p>
+                  <a href={`/certificate/${c.slug}`} style={{ marginTop: "auto", paddingTop: 8, color: "#153b65", fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}>Claim & Download →</a>
+                </div>
+              ))}
+            </div>
+          </>
         )}
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>

@@ -13,6 +13,7 @@ export default function Certificate() {
   const [completedDate, setCompletedDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [enrolled, setEnrolled] = useState(false);
 
   useEffect(() => {
     const email = localStorage.getItem("email") || "";
@@ -32,6 +33,7 @@ export default function Certificate() {
       .then((d) => {
         if (d.ok && d.course) {
           setCourseTitle(d.course.title);
+          setEnrolled(!!d.enrolled);
           const total = d.course.modules.reduce((a: number, m: any) => a + m.lessons.length, 0);
           const saved = localStorage.getItem(`course-progress-${slug}`);
           const completed = saved ? JSON.parse(saved).length : 0;
