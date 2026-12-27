@@ -9,7 +9,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
     const u = await withDbRetry(() => prisma.user.findUnique({ where: { email } }));
-    if (!u) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+    if (!u) return NextResponse.json({ error: "Account not found. Kindly signup instead." }, { status: 401 });
     if (!verifyPassword(password, u.password)) return NextResponse.json({ error: "Wrong password. Try again." }, { status: 401 });
     const res = NextResponse.json({ ok: true, name: u.name, email: u.email, username: u.username, fullName: u.fullName, profileImage: u.profileImage });
     res.cookies.set("es_auth", u.email, { httpOnly: false, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
