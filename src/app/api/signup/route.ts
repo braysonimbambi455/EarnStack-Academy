@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
 import { prisma, withDbRetry } from "@/lib/prisma";
+import { hashPassword } from "@/lib/password";
 
 export async function POST(req: Request) {
   try {
-    const { email, password, name } = await req.json();
-    if (!name || !email || !password) {
+    const { email: rawEmail, password, name } = await req.json();
+    if (!name || !rawEmail || !password) {
       return NextResponse.json({ error: "Name, email and password are required" }, { status: 400 });
     }
-const exists = await withDbRetry(() => prisma.user.findUnique({ where: { email } }));
-if (exists) return NextResponse.json({ error: "User exists" }, { status: 400 });
-await withDbRetry(() => prisma.user.create({ data: { name, email, password } }));
+    const email = String(rawEmail).trim().toLowerCase();
+    if (!email.includes("@")) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
+
+    await withDbRetry(() => prisma.user.create({ data: { name, email, password: hashPassword(password) } }));
     return NextResponse.json({ ok: true });
   } catch (err) {
-    if ((err as { code?: string })?.code === "P2002") {
+    const code = (err as { code?: string })?.code;
+    if (code === "P2002") {
       return NextResponse.json({ error: "User exists" }, { status: 400 });
     }
     console.error("Signup failed:", err);

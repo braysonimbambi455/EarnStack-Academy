@@ -1,4 +1,5 @@
 "use client";
+import { clearUserStorage } from "@/lib/userStorage";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -33,7 +34,7 @@ export default function Login() {
     try {
       const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
       const d = await r.json().catch(() => ({}));
-      if (d.ok) { localStorage.setItem("user", d.fullName || d.name); localStorage.setItem("email", email); if (d.profileImage) localStorage.setItem("avatar", d.profileImage); else localStorage.removeItem("avatar"); router.push("/dashboard"); }
+      if (d.ok) { clearUserStorage(); localStorage.setItem("user", d.fullName || d.name); localStorage.setItem("email", email); if (d.profileImage) localStorage.setItem("avatar", d.profileImage); else localStorage.removeItem("avatar"); router.push("/dashboard"); }
       else setMsg(d.error || "Something went wrong. Please try again.");
     } catch {
       setMsg("Could not reach the server. Please try again.");

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma, withDbRetry } from "@/lib/prisma";
+import { hashPassword, verifyPassword } from "@/lib/password";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +22,11 @@ export async function POST(req: Request) {
     if (!user) {
       return NextResponse.json({ error: "User not found." }, { status: 404 });
     }
-    if (user.password !== currentPassword) {
+    if (!verifyPassword(currentPassword, user.password)) {
       return NextResponse.json({ error: "Current password is incorrect." }, { status: 401 });
     }
     await withDbRetry(() =>
-      prisma.user.update({ where: { email }, data: { password: newPassword } })
+      prisma.user.update({ where: { email }, data: { password: hashPassword(newPassword) } })
     );
     return NextResponse.json({ ok: true });
   } catch (err) {

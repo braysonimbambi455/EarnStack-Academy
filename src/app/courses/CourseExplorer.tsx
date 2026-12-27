@@ -13,9 +13,11 @@ export type CourseItem = {
   totalLessons?: number;
 };
 
+import { userKey } from "@/lib/userStorage";
+
 function getProgress(slug: string): number {
   try {
-    const saved = localStorage.getItem(`course-progress-${slug}`);
+    const saved = localStorage.getItem(userKey(`course-progress-${slug}`));
     if (!saved) return 0;
     const arr = JSON.parse(saved);
     return Array.isArray(arr) ? arr.length : 0;

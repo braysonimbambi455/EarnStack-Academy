@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma, withDbRetry } from "@/lib/prisma";
+import { hashPassword } from "@/lib/password";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
     await withDbRetry(() =>
       prisma.user.update({
         where: { id: user.id },
-        data: { password: newPassword, resetToken: null, resetTokenExpiry: null },
+        data: { password: hashPassword(newPassword), resetToken: null, resetTokenExpiry: null },
       })
     );
 

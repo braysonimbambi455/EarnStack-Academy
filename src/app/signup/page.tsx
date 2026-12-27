@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { clearUserStorage } from "@/lib/userStorage";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -32,7 +33,7 @@ export default function Signup() {
     try {
       const r = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, password }) });
       const d = await r.json().catch(() => ({}));
-      if (d.ok) { localStorage.setItem("user", name); setMsg("Account created! You can now log in."); }
+      if (d.ok) { clearUserStorage(); localStorage.setItem("user", name); localStorage.setItem("email", email); setMsg("Account created! You can now log in."); }
       else setMsg(d.error || "Something went wrong. Please try again.");
     } catch {
       setMsg("Could not reach the server. Please try again.");

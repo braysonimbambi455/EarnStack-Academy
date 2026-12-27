@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { getNotifications, markAllRead, unreadCount, type Notification } from "@/lib/notifications";
+import { clearUserStorage } from "@/lib/userStorage";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -26,9 +27,8 @@ export default function Navbar() {
   const toggleMenu = () => setMenuOpen((prev) => !prev);
   const closeMenu = () => setMenuOpen(false);
   const logout = () => {
-    localStorage.removeItem("email");
-    localStorage.removeItem("user");
-    localStorage.removeItem("avatar");
+    clearUserStorage();
+    document.cookie = "es_auth=; path=/; max-age=0";
     setLoggedIn(false);
     window.location.href = "/";
   };

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDb } from "@/components/db-provider";
 import { addNotification } from "@/lib/notifications";
+import { userKey, clearUserStorage } from "@/lib/userStorage";
 
 type CourseItem = {
   id: number;
@@ -64,11 +65,22 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
 
   useEffect(() => {
     const u = localStorage.getItem("user");
-    const e = serverEmail || localStorage.getItem("email") || "";
+    const lsEmail = localStorage.getItem("email") || "";
+    const e = serverEmail || lsEmail || "";
     if (!e) { router.push("/login"); return; }
+
+    // Strict isolation: the cookie (serverEmail) and localStorage email must
+    // belong to the same account. If a stale cookie from another user is
+    // present, clear everything and force a fresh login.
+    if (serverEmail && lsEmail && serverEmail !== lsEmail) {
+      clearUserStorage();
+      router.push("/login");
+      return;
+    }
+
     setUser(u || e);
     setEmail(e);
-    setEnrolled(JSON.parse(localStorage.getItem("enrolled") || "[]"));
+    localStorage.setItem("email", e);
 
     if (e) {
       const setDbOk = () => setDbHealth({ status: "ok", message: null });
@@ -99,7 +111,7 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
             const p: Record<string, number> = {};
             for (const c of mapped) {
               try {
-                const saved = localStorage.getItem(`course-progress-${c.slug}`);
+                const saved = localStorage.getItem(userKey(`course-progress-${c.slug}`));
                 const arr = saved ? JSON.parse(saved) : [];
                 p[c.slug] = Array.isArray(arr) ? arr.length : 0;
               } catch { p[c.slug] = 0; }
@@ -108,11 +120,11 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
 
             // Notifications: new courses + completions
             if (e) {
-              const seen: string[] = JSON.parse(localStorage.getItem("seen-courses") || "[]");
+              const seen: string[] = JSON.parse(localStorage.getItem(userKey("seen-courses")) || "[]");
               const newOnes = mapped.filter((c: any) => !seen.includes(c.slug));
               for (const c of newOnes) addNotification(e, { title: "New course available", body: c.title });
-              localStorage.setItem("seen-courses", JSON.stringify(mapped.map((c: any) => c.slug)));
-              const notified: string[] = JSON.parse(localStorage.getItem("completed-notified") || "[]");
+              localStorage.setItem(userKey("seen-courses"), JSON.stringify(mapped.map((c: any) => c.slug)));
+              const notified: string[] = JSON.parse(localStorage.getItem(userKey("completed-notified")) || "[]");
               for (const c of mapped) {
                 const done = p[c.slug] || 0;
                 const total = c.totalLessons || 0;
@@ -140,22 +152,8 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
           const d = await r.json().catch(() => ({}));
           setDbOk();
           if (!d.ok) return;
-          let slugs: string[] = Array.isArray(d.slugs) ? d.slugs : [];
-          const local: string[] = JSON.parse(localStorage.getItem("enrolled") || "[]");
-          const missing = local.filter((s) => !slugs.includes(s));
-          if (missing.length) {
-            await Promise.all(
-              missing.map((slug) =>
-                fetch("/api/enrollments", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ email: e, slug }),
-                }).catch(() => null)
-              )
-            );
-            slugs = [...slugs, ...missing];
-          }
-          localStorage.setItem("enrolled", JSON.stringify(slugs));
+          const slugs: string[] = Array.isArray(d.slugs) ? d.slugs : [];
+          localStorage.setItem(userKey("enrolled"), JSON.stringify(slugs));
           setEnrolled(slugs);
         })
         .catch(() => setDbDown("Unable to reach the database. Please try again."));
@@ -163,9 +161,7 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
   }, [router]);
 
   function logout() {
-    localStorage.removeItem("user");
-    localStorage.removeItem("email");
-    localStorage.removeItem("avatar");
+    clearUserStorage();
     document.cookie = "es_auth=; path=/; max-age=0";
     router.push("/");
   }
@@ -173,7 +169,7 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
   async function enroll(slug: string) {
     const next = [...enrolled, slug];
     setEnrolled(next);
-    localStorage.setItem("enrolled", JSON.stringify(next));
+    localStorage.setItem(userKey("enrolled"), JSON.stringify(next));
     if (email) {
       try {
         const r = await fetch("/api/enrollments", {
@@ -194,7 +190,7 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
     if (!window.confirm(`Unenroll from this course? You will lose access to its lessons.`)) return;
     const next = enrolled.filter((s) => s !== slug);
     setEnrolled(next);
-    localStorage.setItem("enrolled", JSON.stringify(next));
+    localStorage.setItem(userKey("enrolled"), JSON.stringify(next));
     if (email) {
       try {
         const r = await fetch(`/api/enrollments?email=${encodeURIComponent(email)}&slug=${encodeURIComponent(slug)}`, {

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { userKey } from "@/lib/userStorage";
 
 export default function EnrollButton({ slug, price }: { slug: string; price: number }) {
   const [state, setState] = useState<"checking" | "available" | "enrolled" | "login">("checking");
@@ -34,8 +35,8 @@ export default function EnrollButton({ slug, price }: { slug: string; price: num
       const d = await r.json().catch(() => ({}));
       if (d.ok) {
         setState("enrolled");
-        const current: string[] = JSON.parse(localStorage.getItem("enrolled") || "[]");
-        if (!current.includes(slug)) localStorage.setItem("enrolled", JSON.stringify([...current, slug]));
+        const current: string[] = JSON.parse(localStorage.getItem(userKey("enrolled")) || "[]");
+        if (!current.includes(slug)) localStorage.setItem(userKey("enrolled"), JSON.stringify([...current, slug]));
       } else {
         setMsg(d.error || "Something went wrong. Please try again.");
       }

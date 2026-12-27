@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 export default async function About() {
   const courses = await getCourses();
-  const totalStudents = courses.reduce((sum, c) => sum + c.students, 0);
+  const totalStudents = Math.max(5, courses.reduce((sum, c) => sum + c.students, 0));
   const categories = new Set(courses.map((c) => c.category)).size;
 
   return (

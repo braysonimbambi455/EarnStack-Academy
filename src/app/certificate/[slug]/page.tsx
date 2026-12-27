@@ -2,6 +2,8 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 
+import { userKey } from "@/lib/userStorage";
+
 export default function Certificate() {
   const router = useRouter();
   const params = useParams();
@@ -35,15 +37,15 @@ export default function Certificate() {
           setCourseTitle(d.course.title);
           setEnrolled(!!d.enrolled);
           const total = d.course.modules.reduce((a: number, m: any) => a + m.lessons.length, 0);
-          const saved = localStorage.getItem(`course-progress-${slug}`);
+          const saved = localStorage.getItem(userKey(`course-progress-${slug}`));
           const completed = saved ? JSON.parse(saved).length : 0;
           if (total === 0 || completed < total) {
             setError("You have not completed this course yet. Finish all lessons to earn your certificate.");
           } else {
-            const date = localStorage.getItem(`course-completed-date-${slug}`) || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+            const date = localStorage.getItem(userKey(`course-completed-date-${slug}`)) || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
             setCompletedDate(date);
-            if (!localStorage.getItem(`course-completed-date-${slug}`)) {
-              localStorage.setItem(`course-completed-date-${slug}`, date);
+            if (!localStorage.getItem(userKey(`course-completed-date-${slug}`))) {
+              localStorage.setItem(userKey(`course-completed-date-${slug}`), date);
             }
           }
         } else {

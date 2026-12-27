@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { notFound } from "next/navigation";
 import { useDb } from "@/components/db-provider";
+import { userKey } from "@/lib/userStorage";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -107,9 +108,9 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
         if (d.ok) {
           setCourse(d.course);
           setEnrolled(!!d.enrolled);
-          const saved = localStorage.getItem(`course-progress-${params.slug}`);
+          const saved = localStorage.getItem(userKey(`course-progress-${params.slug}`));
           if (saved) setCompletedLessons(JSON.parse(saved));
-          const qr = localStorage.getItem(`quiz-results-${params.slug}`);
+          const qr = localStorage.getItem(userKey(`quiz-results-${params.slug}`));
           if (qr) { try { setQuizResults(JSON.parse(qr)); } catch {} }
         } else {
           setEnrolled(false);
@@ -147,8 +148,8 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
             })),
           });
         }
-        const current: string[] = JSON.parse(localStorage.getItem("enrolled") || "[]");
-        if (!current.includes(params.slug)) localStorage.setItem("enrolled", JSON.stringify([...current, params.slug]));
+        const current: string[] = JSON.parse(localStorage.getItem(userKey("enrolled")) || "[]");
+        if (!current.includes(params.slug)) localStorage.setItem(userKey("enrolled"), JSON.stringify([...current, params.slug]));
       } else {
         setEnrollMsg(d.error || "Something went wrong. Please try again.");
       }
@@ -178,8 +179,8 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
             students: Math.max(0, course.students - 1),
           });
         }
-        const current: string[] = JSON.parse(localStorage.getItem("enrolled") || "[]");
-        localStorage.setItem("enrolled", JSON.stringify(current.filter((s) => s !== params.slug)));
+        const current: string[] = JSON.parse(localStorage.getItem(userKey("enrolled")) || "[]");
+        localStorage.setItem(userKey("enrolled"), JSON.stringify(current.filter((s) => s !== params.slug)));
       } else {
         setEnrollMsg(d.error || "Something went wrong. Please try again.");
       }
@@ -245,11 +246,11 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
       const result = { score: d.score, total: d.total, percent: d.percent, passed: d.passed };
       const nextResults = { ...quizResults, [activeQuiz.lessonId]: result };
       setQuizResults(nextResults);
-      localStorage.setItem(`quiz-results-${params.slug}`, JSON.stringify(nextResults));
+      localStorage.setItem(userKey(`quiz-results-${params.slug}`), JSON.stringify(nextResults));
       if (d.passed) {
         setCompletedLessons((prev) => {
           const next = prev.includes(activeQuiz.lessonId) ? prev : [...prev, activeQuiz.lessonId];
-          localStorage.setItem(`course-progress-${params.slug}`, JSON.stringify(next));
+localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(next));
           return next;
         });
       }
@@ -265,7 +266,7 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
       const next = prev.includes(lessonId)
         ? prev.filter((id) => id !== lessonId)
         : [...prev, lessonId];
-      localStorage.setItem(`course-progress-${params.slug}`, JSON.stringify(next));
+      localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(next));
       return next;
     });
   }
