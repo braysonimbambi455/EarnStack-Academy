@@ -197,7 +197,18 @@ export default async function Home() {
         </div>
       </section>
 
-      <FeaturedCourses courses={courses.slice(0, 3)} />
+      <FeaturedCourses courses={courses.slice(0, 3).map((c: any) => ({
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      tagline: c.tagline,
+      category: c.category,
+      price: c.price,
+      rating: c.rating,
+      students: c.students,
+      totalLessons: (c.modules || []).reduce((a: number, m: any) => a + (m.lessons?.length || 0), 0),
+      totalMinutes: (c.modules || []).reduce((a: number, m: any) => a + (m.lessons || []).reduce((b: number, l: any) => b + (l.durationMins || 5), 0), 0),
+    }))} />
 
       <section style={{ maxWidth: 860, margin: "0 auto", padding: "0 20px 64px" }} className="es-section-pad">
         <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", margin: "0 0 28px", letterSpacing: "-0.5px" }} className="es-h2">Frequently asked questions:</h2>

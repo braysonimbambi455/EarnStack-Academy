@@ -11,6 +11,7 @@ export type CourseItem = {
   rating: number;
   students: number;
   totalLessons?: number;
+  totalMinutes?: number;
 };
 
 import { userKey } from "@/lib/userStorage";
@@ -54,8 +55,10 @@ export default function CourseExplorer({ courses }: { courses: CourseItem[] }) {
       {filtered.length ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }} className="es-grid-2">
           {filtered.map((c) => {
-            const done = progress[c.slug] || 0;
-            const total = c.totalLessons || 0;
+const done = progress[c.slug] || 0;
+const total = c.totalLessons || 0;
+const totalMinutes = c.totalMinutes || 0;
+const totalLessons = c.totalLessons || 0;
             const pct = total > 0 ? Math.round((done / total) * 100) : 0;
             const enrolled = done > 0;
             return (
@@ -63,7 +66,7 @@ export default function CourseExplorer({ courses }: { courses: CourseItem[] }) {
                 <span style={{ display: "inline-block", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12, padding: "4px 10px", borderRadius: 999, marginBottom: 12 }}>{c.category}</span>
                 <h3 style={{ fontWeight: 700, margin: "0 0 8px", fontSize: 18 }}>{c.title}</h3>
                 <p style={{ color: "#64748b", fontSize: 14, lineHeight: 1.55, margin: "0 0 12px" }}>{c.tagline}</p>
-                <p style={{ color: "#94a3b8", fontSize: 12.5, margin: "0 0 12px" }}>★ {c.rating} · {c.students.toLocaleString("en-US")} students</p>
+                <p style={{ color: "#94a3b8", fontSize: 12.5, margin: "0 0 12px" }}>★ {c.rating} · {c.students.toLocaleString("en-US")} students · {totalLessons} lessons{totalMinutes ? ` · ~${Math.round(totalMinutes / 60)}h` : ""}</p>
                 {enrolled && total > 0 && (
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#64748b", marginBottom: 4 }}>

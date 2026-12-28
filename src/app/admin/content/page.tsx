@@ -724,6 +724,10 @@ setNewLessonContent("");
                             <input required placeholder="Lesson title" value={newLessonTitle} onChange={(e) => setNewLessonTitle(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
                           </div>
                           <div style={{ width: "100%" }}>
+                            <label style={{ ...labelStyle, fontSize: 12.5 }}>Duration (minutes)</label>
+                            <input type="number" min="0" step="1" placeholder="5" value={newLessonDuration} onChange={(e) => setNewLessonDuration(e.target.value)} style={{ ...inputStyle, fontSize: 13 }} />
+                          </div>
+                          <div style={{ width: "100%" }}>
                             <label style={{ ...labelStyle, fontSize: 12.5 }}>Type</label>
 <select value={newLessonContentType} onChange={(e) => { setNewLessonContentType(e.target.value); if (e.target.value !== "quiz") setNewLessonQuestions([]); }} style={{ ...inputStyle, fontSize: 13 }}>
                               <option value="video">Video</option>

@@ -15,6 +15,7 @@ type CourseItem = {
   rating: number;
   students: number;
   totalLessons?: number;
+  totalMinutes?: number;
 };
 
 type Profile = {
@@ -106,6 +107,7 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
             const mapped = d.courses.map((c: any) => ({
               ...c,
               totalLessons: (c.modules || []).reduce((a: number, m: any) => a + (m.lessons?.length || 0), 0),
+              totalMinutes: (c.modules || []).reduce((a: number, m: any) => a + (m.lessons || []).reduce((b: number, l: any) => b + (l.durationMins || 5), 0), 0),
             }));
             setCourses(mapped);
             const p: Record<string, number> = {};
@@ -239,6 +241,7 @@ const completedCourses = enrolledCourses.filter((c) => {
       </span>
       <h3 style={{ fontWeight: 700, margin: 0, color: "#0f172a", fontSize: 17 }}>{c.title}</h3>
       <p style={{ margin: 0, color: "#64748b", fontSize: 13.5, lineHeight: 1.55 }}>{c.tagline}</p>
+      {c.totalMinutes ? <p style={{ margin: 0, color: "#94a3b8", fontSize: 12.5 }}>{c.totalLessons || 0} lessons · ~{Math.round(c.totalMinutes / 60)}h</p> : null}
       <p style={{ margin: 0, color: "#94a3b8", fontSize: 12.5 }}>★ {c.rating} · {c.students.toLocaleString("en-US")} students</p>
       <div style={{ marginTop: "auto", paddingTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         {enrolledFlag ? (
