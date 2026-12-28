@@ -1,3 +1,4 @@
+import CookieBanner from "./CookieBanner";
 import Navbar from "./Navbar";
 import { DbProvider } from "@/components/db-provider";
 import { DbStatusBanner } from "@/components/db-status-banner";
@@ -159,6 +160,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <DbStatusBanner />
           <Navbar />
           <main>{children}</main>
+          <CookieBanner />
           <footer style={{ background: "#153b65", color: "#cbd5e1", marginTop: 40 }}>
             <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 20px 32px", display: "flex", flexWrap: "wrap", gap: 32, justifyContent: "space-between", alignItems: "flex-start" }}>
               <div style={{ maxWidth: 340 }}>
