@@ -13,6 +13,7 @@ export async function POST(req: Request) {
     if (!verifyPassword(password, u.password)) return NextResponse.json({ error: "Wrong password. Try again." }, { status: 401 });
     const res = NextResponse.json({ ok: true, name: u.name, email: u.email, username: u.username, fullName: u.fullName, profileImage: u.profileImage });
     res.cookies.set("es_auth", u.email, { httpOnly: false, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
+    res.cookies.set("es_uid", String(u.id), { httpOnly: false, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
     return res;
   } catch (err) {
     console.error("Login failed:", err);

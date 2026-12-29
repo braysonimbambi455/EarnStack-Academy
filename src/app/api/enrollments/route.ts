@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   try {
-    const email = new URL(req.url).searchParams.get("email")?.trim();
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
-    }
-    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+    const user = await getCurrentUser();
     if (!user) {
-      return NextResponse.json({ error: "User not found. Please log in again.", slugs: [] }, { status: 404 });
+      return NextResponse.json({ error: "Not authenticated. Please log in again.", slugs: [] }, { status: 401 });
     }
     const enrollments = await prisma.enrollment.findMany({
       where: { userId: user.id },
@@ -31,17 +28,16 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Not authenticated. Please log in again." }, { status: 401 });
+    }
     const body = await req.json().catch(() => ({}));
-    const email = typeof body?.email === "string" ? body.email.trim() : "";
     const slug = typeof body?.slug === "string" ? body.slug.trim() : "";
-    if (!email || !slug) {
-      return NextResponse.json({ error: "Email and course are required" }, { status: 400 });
+    if (!slug) {
+      return NextResponse.json({ error: "Course is required" }, { status: 400 });
     }
 
-    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
-    if (!user) {
-      return NextResponse.json({ error: "User not found. Please log in again." }, { status: 404 });
-    }
     const course = await prisma.course.findUnique({ where: { slug }, select: { id: true } });
     if (!course) {
       return NextResponse.json({ error: "Course not found." }, { status: 404 });
@@ -68,17 +64,16 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Not authenticated. Please log in again." }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
-    const email = searchParams.get("email")?.trim();
     const slug = searchParams.get("slug")?.trim();
-    if (!email || !slug) {
-      return NextResponse.json({ error: "Email and course are required" }, { status: 400 });
+    if (!slug) {
+      return NextResponse.json({ error: "Course is required" }, { status: 400 });
     }
 
-    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
-    if (!user) {
-      return NextResponse.json({ error: "User not found." }, { status: 404 });
-    }
     const course = await prisma.course.findUnique({ where: { slug }, select: { id: true } });
     if (!course) {
       return NextResponse.json({ error: "Course not found." }, { status: 404 });

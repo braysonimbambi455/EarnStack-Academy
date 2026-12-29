@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -31,15 +32,15 @@ function cleanString(value: unknown, max: number): string | null | undefined {
 
 export async function GET(req: Request) {
   try {
-    const email = new URL(req.url).searchParams.get("email")?.trim();
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
-    }
-    const user = await prisma.user.findUnique({ where: { email }, select: profileSelect });
+    const user = await getCurrentUser();
     if (!user) {
+      return NextResponse.json({ error: "Not authenticated. Please log in again." }, { status: 401 });
+    }
+    const profile = await prisma.user.findUnique({ where: { id: user.id }, select: profileSelect });
+    if (!profile) {
       return NextResponse.json({ error: "User not found. Please log in again." }, { status: 404 });
     }
-    return NextResponse.json({ ok: true, profile: user });
+    return NextResponse.json({ ok: true, profile });
   } catch (err) {
     console.error("Get profile failed:", err);
     return NextResponse.json({ error: "Unable to load profile right now." }, { status: 500 });
@@ -49,15 +50,16 @@ export async function GET(req: Request) {
 export async function PUT(req: Request) {
   try {
     const body = await req.json();
-    const currentEmail = typeof body?.email === "string" ? body.email.trim() : "";
-    if (!currentEmail) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Not authenticated. Please log in again." }, { status: 401 });
     }
-
-    const current = await prisma.user.findUnique({ where: { email: currentEmail }, select: profileSelect });
+    const current = await prisma.user.findUnique({ where: { id: user.id }, select: profileSelect });
     if (!current) {
       return NextResponse.json({ error: "User not found. Please log in again." }, { status: 404 });
     }
+
+    const currentEmail = user.email;
 
     const data: Record<string, string | null> = {};
 
@@ -77,7 +79,7 @@ export async function PUT(req: Request) {
       }
       if (username && username !== current.username) {
         const taken = await prisma.user.findFirst({ where: { username }, select: { id: true } });
-        if (taken) {
+        if (taken && taken.id !== user.id) {
           return NextResponse.json({ error: "That username is already taken." }, { status: 400 });
         }
       }
@@ -119,7 +121,7 @@ export async function PUT(req: Request) {
     }
 
     const updated = await prisma.user.update({
-      where: { email: currentEmail },
+      where: { id: user.id },
       data,
       select: profileSelect,
     });

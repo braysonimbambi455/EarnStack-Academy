@@ -1,21 +1,23 @@
 import { NextResponse } from "next/server";
 import { prisma, withDbRetry } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
-    const email = url.searchParams.get("email")?.trim() || null;
     const lessonId = Number(url.searchParams.get("lessonId"));
-    if (!email || !Number.isInteger(lessonId) || lessonId <= 0) {
-      return NextResponse.json({ error: "Email and lesson are required." }, { status: 400 });
+    if (!Number.isInteger(lessonId) || lessonId <= 0) {
+      return NextResponse.json({ error: "Lesson is required." }, { status: 400 });
+    }
+
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Not authenticated. Please log in again." }, { status: 401 });
     }
 
     const data = await withDbRetry(async () => {
-      const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
-      if (!user) return { error: "User not found. Please log in again." } as const;
-
       const lesson = await prisma.lesson.findUnique({
         where: { id: lessonId },
         select: {
