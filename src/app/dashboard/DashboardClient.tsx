@@ -354,6 +354,35 @@ const completedCourses = enrolledCourses.filter((c) => {
           ))}
         </div>
 
+        {(() => {
+          const inProgress = enrolledCourses.find((c) => {
+            const done = progress[c.slug] || 0;
+            const total = c.totalLessons || 0;
+            return total > 0 && done > 0 && done < total;
+          }) || enrolledCourses.find((c) => {
+            const done = progress[c.slug] || 0;
+            const total = c.totalLessons || 0;
+            return total > 0 && done < total;
+          });
+          if (!inProgress) return null;
+          const done = progress[inProgress.slug] || 0;
+          const total = inProgress.totalLessons || 0;
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+          return (
+            <a href={`/courses/${inProgress.slug}`} style={{ display: "block", background: "linear-gradient(135deg,#153b65,#1d5da0)", color: "#fff", borderRadius: 20, padding: "24px 28px", marginBottom: 28, textDecoration: "none", boxShadow: "0 14px 36px rgba(21,59,101,0.25)" }}>
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 700, letterSpacing: 1, opacity: 0.85, textTransform: "uppercase" }}>Continue where you left off</p>
+              <h2 style={{ margin: "6px 0 8px", fontSize: 22, fontWeight: 800 }}>{inProgress.title}</h2>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                <div style={{ flex: 1, height: 8, background: "rgba(255,255,255,0.25)", borderRadius: 999, overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${pct}%`, background: "#cba96d", borderRadius: 999 }} />
+                </div>
+                <span style={{ fontSize: 13, fontWeight: 700 }}>{done}/{total} lessons · {pct}%</span>
+              </div>
+              <span style={{ fontWeight: 700, fontSize: 14 }}>Resume learning →</span>
+            </a>
+          );
+        })()}
+
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
           <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: 0 }} className="es-h2">My Courses</h2>
           <span style={{ fontSize: 13, fontWeight: 600, color: "#153b65", background: "#e9eef3", padding: "4px 12px", borderRadius: 999 }}>{enrolledCourses.length} enrolled</span>
