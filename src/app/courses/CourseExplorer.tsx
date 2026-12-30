@@ -66,7 +66,7 @@ const totalLessons = c.totalLessons || 0;
                 <span style={{ display: "inline-block", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12, padding: "4px 10px", borderRadius: 999, marginBottom: 12 }}>{c.category}</span>
                 <h3 style={{ fontWeight: 700, margin: "0 0 8px", fontSize: 18 }}>{c.title}</h3>
                 <p style={{ color: "#64748b", fontSize: 14, lineHeight: 1.55, margin: "0 0 12px" }}>{c.tagline}</p>
-                <p style={{ color: "#94a3b8", fontSize: 12.5, margin: "0 0 12px" }}>★ {c.rating} · {c.students.toLocaleString("en-US")} students · {totalLessons} lessons{totalMinutes ? ` · ~${Math.round(totalMinutes / 60)}h` : ""}</p>
+                <p style={{ color: "#94a3b8", fontSize: 12.5, margin: "0 0 12px" }}>{c.students.toLocaleString("en-US")} students · {totalLessons} lessons{totalMinutes ? ` · ~${Math.round(totalMinutes / 60)}h` : ""}</p>
                 {enrolled && total > 0 && (
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#64748b", marginBottom: 4 }}>

@@ -41,7 +41,7 @@ export default function FeaturedCourses({ courses }: { courses: CourseItem[] }) 
               <span style={{ display: "inline-block", background: "#e9eef3", color: "#153b65", fontWeight: 600, fontSize: 12, padding: "4px 10px", borderRadius: 999, marginBottom: 14 }}>{c.category}</span>
               <h3 style={{ fontWeight: 700, margin: "0 0 8px", fontSize: 19 }}>{c.title}</h3>
               <p style={{ color: "#64748b", fontSize: 14, lineHeight: 1.6, margin: "0 0 16px" }}>{c.tagline}</p>
-              <p style={{ color: "#94a3b8", fontSize: 13, margin: "0 0 14px" }}>★ {c.rating} · {c.students.toLocaleString("en-US")} students · {c.totalLessons || 0} lessons{c.totalMinutes ? ` · ~${Math.round(c.totalMinutes / 60)}h` : ""}</p>
+              <p style={{ color: "#94a3b8", fontSize: 13, margin: "0 0 14px" }}>{c.students.toLocaleString("en-US")} students · {c.totalLessons || 0} lessons{c.totalMinutes ? ` · ~${Math.round(c.totalMinutes / 60)}h` : ""}</p>
               <span style={{ color: "#153b65", fontWeight: 700, fontSize: 14 }}>FREE →</span>
             </a>
           ))}

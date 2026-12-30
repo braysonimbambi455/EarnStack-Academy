@@ -62,8 +62,7 @@ export default async function Home() {
   const categories = [...new Set(courses.map((c) => c.category))];
 
   const stats = [
-    { value: "5+", label: "Course enrollments" },
-    { value: `${courses.length}+`, label: "Free courses" },
+    { value: `${courses.length}`, label: "Free courses" },
     { value: `${categories.length}`, label: "Topics" },
     { value: "100%", label: "Free forever" },
   ];

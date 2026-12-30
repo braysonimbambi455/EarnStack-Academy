@@ -319,7 +319,7 @@ localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(n
       </span>
       <h1 style={{ fontSize: "clamp(24px,8vw,36px)", fontWeight: 800, color: "#0f172a", margin: "0 0 10px", letterSpacing: "-0.5px" }} className="es-h1">{course.title}</h1>
       <p style={{ color: "#64748b", fontSize: 17, lineHeight: 1.6, marginBottom: 16 }}>{course.tagline}</p>
-      <p style={{ color: "#94a3b8", fontSize: 14, marginBottom: 24 }}>★ {course.rating} · {Math.max(5, course.students).toLocaleString("en-US")} students · {course.modules.reduce((a: number, m: any) => a + m.lessons.length, 0)} lessons · ~{Math.round(course.modules.reduce((a: number, m: any) => a + m.lessons.reduce((b: number, l: any) => b + (l.durationMins || 5), 0), 0) / 60)}h · {course.level || "Beginner"}</p>
+      <p style={{ color: "#94a3b8", fontSize: 14, marginBottom: 24 }}>{Math.max(5, course.students).toLocaleString("en-US")} students · {course.modules.reduce((a: number, m: any) => a + m.lessons.length, 0)} lessons · ~{Math.round(course.modules.reduce((a: number, m: any) => a + m.lessons.reduce((b: number, l: any) => b + (l.durationMins || 5), 0), 0) / 60)}h · {course.level || "Beginner"}</p>
 
       {course.description && (
         <div style={{ marginBottom: 24 }}>

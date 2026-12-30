@@ -242,7 +242,7 @@ const completedCourses = enrolledCourses.filter((c) => {
       <h3 style={{ fontWeight: 700, margin: 0, color: "#0f172a", fontSize: 17 }}>{c.title}</h3>
       <p style={{ margin: 0, color: "#64748b", fontSize: 13.5, lineHeight: 1.55 }}>{c.tagline}</p>
       {c.totalMinutes ? <p style={{ margin: 0, color: "#94a3b8", fontSize: 12.5 }}>{c.totalLessons || 0} lessons · ~{Math.round(c.totalMinutes / 60)}h</p> : null}
-      <p style={{ margin: 0, color: "#94a3b8", fontSize: 12.5 }}>★ {c.rating} · {c.students.toLocaleString("en-US")} students</p>
+      <p style={{ margin: 0, color: "#94a3b8", fontSize: 12.5 }}>{c.students.toLocaleString("en-US")} students</p>
       <div style={{ marginTop: "auto", paddingTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         {enrolledFlag ? (
           <>
