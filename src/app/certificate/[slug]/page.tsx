@@ -138,9 +138,16 @@ export default function Certificate() {
           </div>
         </div>
 
-        <div style={{ marginTop: 32, paddingTop: 20, borderTop: "1px solid #e2e8f0" }}>
-          <p style={{ fontSize: 12, color: "#94a3b8", margin: 0 }}>Certificate ID: {certId || "..."}</p>
-          {certId && <p style={{ fontSize: 12, color: "#153b65", margin: "4px 0 0" }}><a href={`/verify/${certId}`} style={{ color: "#153b65", fontWeight: 600 }}>Verify this certificate →</a></p>}
+        <div style={{ marginTop: 32, paddingTop: 20, borderTop: "1px solid #e2e8f0", display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 600, letterSpacing: 1 }}>CERTIFICATE ID</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{certId || "..."}</span>
+          {certId && (
+            <>
+              <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 600 }}>·</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>Verify:</span>
+              <a href={`https://www.credly.com/badges/${certId}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "#153b65", fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>{`https://www.credly.com/badges/${certId}`}</a>
+            </>
+          )}
         </div>
       </div>
 
