@@ -108,10 +108,27 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
         if (d.ok) {
           setCourse(d.course);
           setEnrolled(!!d.enrolled);
-          const saved = localStorage.getItem(userKey(`course-progress-${params.slug}`));
-          if (saved) setCompletedLessons(JSON.parse(saved));
-          const qr = localStorage.getItem(userKey(`quiz-results-${params.slug}`));
-          if (qr) { try { setQuizResults(JSON.parse(qr)); } catch {} }
+          // Load progress from DB (server-side source of truth)
+          fetch(`/api/progress?courseId=${d.course.id}`)
+            .then((r) => r.json().catch(() => ({})))
+            .then((p) => {
+              if (p.ok) {
+                setCompletedLessons(Array.isArray(p.completed) ? p.completed : []);
+                setQuizResults(p.quizResults && typeof p.quizResults === "object" ? p.quizResults : {});
+                // Cache locally for offline display
+                try {
+                  localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(Array.isArray(p.completed) ? p.completed : []));
+                  localStorage.setItem(userKey(`quiz-results-${params.slug}`), JSON.stringify(p.quizResults && typeof p.quizResults === "object" ? p.quizResults : {}));
+                } catch {}
+              }
+            })
+            .catch(() => {
+              // Fall back to localStorage cache
+              const saved = localStorage.getItem(userKey(`course-progress-${params.slug}`));
+              if (saved) { try { setCompletedLessons(JSON.parse(saved)); } catch {} }
+              const qr = localStorage.getItem(userKey(`quiz-results-${params.slug}`));
+              if (qr) { try { setQuizResults(JSON.parse(qr)); } catch {} }
+            });
         } else {
           setEnrolled(false);
         }
@@ -250,7 +267,12 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
       if (d.passed) {
         setCompletedLessons((prev) => {
           const next = prev.includes(activeQuiz.lessonId) ? prev : [...prev, activeQuiz.lessonId];
-localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(next));
+          localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(next));
+          fetch("/api/progress", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lessonId: activeQuiz.lessonId, completed: true }),
+          }).catch(() => {});
           return next;
         });
       }
@@ -267,6 +289,12 @@ localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(n
         ? prev.filter((id) => id !== lessonId)
         : [...prev, lessonId];
       localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(next));
+      // Persist to DB
+      fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId, completed: next.includes(lessonId) }),
+      }).catch(() => {});
       return next;
     });
   }

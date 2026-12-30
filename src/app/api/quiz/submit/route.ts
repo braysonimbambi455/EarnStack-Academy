@@ -73,6 +73,12 @@ export async function POST(req: Request) {
       const total = results.length;
       const percent = total > 0 ? Math.round((score / total) * 100) : 0;
       const passed = percent >= PASS_THRESHOLD_PERCENT;
+      // Persist quiz result for this user
+      await prisma.quizResult.upsert({
+        where: { userId_lessonId: { userId: user.id, lessonId } },
+        update: { score, total, percent, passed },
+        create: { userId: user.id, lessonId, score, total, percent, passed },
+      });
       return { ok: true, score, total, percent, passed, results };
     });
 

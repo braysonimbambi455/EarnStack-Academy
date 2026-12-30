@@ -110,33 +110,62 @@ export default function Dashboard({ email: serverEmail }: { email: string }) {
               totalMinutes: (c.modules || []).reduce((a: number, m: any) => a + (m.lessons || []).reduce((b: number, l: any) => b + (l.durationMins || 5), 0), 0),
             }));
             setCourses(mapped);
-            const p: Record<string, number> = {};
-            for (const c of mapped) {
-              try {
-                const saved = localStorage.getItem(userKey(`course-progress-${c.slug}`));
-                const arr = saved ? JSON.parse(saved) : [];
-                p[c.slug] = Array.isArray(arr) ? arr.length : 0;
-              } catch { p[c.slug] = 0; }
-            }
-            setProgress(p);
+            // Load progress from DB (server-side source of truth)
+            fetch("/api/progress")
+              .then((r) => r.json().catch(() => ({})))
+              .then((p) => {
+                if (p.ok && p.completed) {
+                  const completedSet = new Set<number>(Array.isArray(p.completed) ? p.completed : []);
+                  const prog: Record<string, number> = {};
+                  for (const c of mapped) {
+                    const total = c.totalLessons || 0;
+                    if (total === 0) { prog[c.slug] = 0; continue; }
+                    // Count completed lessons for this course
+                    const courseLessons = (c.modules || []).flatMap((m: any) => (m.lessons || []).map((l: any) => l.id));
+                    const done = courseLessons.filter((id: number) => completedSet.has(id)).length;
+                    prog[c.slug] = done;
+                  }
+                  setProgress(prog);
+                  // Cache locally
+                  try {
+                    for (const c of mapped) {
+                      const courseLessons = (c.modules || []).flatMap((m: any) => (m.lessons || []).map((l: any) => l.id));
+                      const done = courseLessons.filter((id: number) => completedSet.has(id)).length;
+                    }
+                  } catch {}
 
-            // Notifications: new courses + completions
-            if (e) {
-              const seen: string[] = JSON.parse(localStorage.getItem(userKey("seen-courses")) || "[]");
-              const newOnes = mapped.filter((c: any) => !seen.includes(c.slug));
-              for (const c of newOnes) addNotification(e, { title: "New course available", body: c.title });
-              localStorage.setItem(userKey("seen-courses"), JSON.stringify(mapped.map((c: any) => c.slug)));
-              const notified: string[] = JSON.parse(localStorage.getItem(userKey("completed-notified")) || "[]");
-              for (const c of mapped) {
-                const done = p[c.slug] || 0;
-                const total = c.totalLessons || 0;
-                if (total > 0 && done >= total && !notified.includes(c.slug)) {
-                  addNotification(e, { title: "Course completed", body: `You finished ${c.title}` });
-                  notified.push(c.slug);
+                  // Notifications: new courses + completions
+                  if (e) {
+                    const seen: string[] = JSON.parse(localStorage.getItem(userKey("seen-courses")) || "[]");
+                    const newOnes = mapped.filter((c: any) => !seen.includes(c.slug));
+                    for (const c of newOnes) addNotification(e, { title: "New course available", body: c.title });
+                    localStorage.setItem(userKey("seen-courses"), JSON.stringify(mapped.map((c: any) => c.slug)));
+                    const notified: string[] = JSON.parse(localStorage.getItem(userKey("completed-notified")) || "[]");
+                    for (const c of mapped) {
+                      const done = prog[c.slug] || 0;
+                      const total = c.totalLessons || 0;
+                      if (total > 0 && done >= total && !notified.includes(c.slug)) {
+                        addNotification(e, { title: "Course completed", body: `You finished ${c.title}` });
+                        notified.push(c.slug);
+                      }
+                    }
+                    localStorage.setItem(userKey("completed-notified"), JSON.stringify(notified));
+                  }
                 }
-              }
-              localStorage.setItem("completed-notified", JSON.stringify(notified));
-            }
+              })
+              .catch(() => {
+                // Fall back to localStorage cache
+                const p: Record<string, number> = {};
+                for (const c of mapped) {
+                  try {
+                    const saved = localStorage.getItem(userKey(`course-progress-${c.slug}`));
+                    const arr = saved ? JSON.parse(saved) : [];
+                    p[c.slug] = Array.isArray(arr) ? arr.length : 0;
+                  } catch { p[c.slug] = 0; }
+                }
+                setProgress(p);
+              });
+
           }
         })
         .catch(() => setDbDown("Unable to reach the database. Please try again."));

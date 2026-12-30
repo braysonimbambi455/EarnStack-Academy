@@ -1,40 +1,36 @@
 import { NextResponse } from "next/server";
 import { prisma, withDbRetry } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request, { params }: { params: { slug: string } }) {
   try {
-    const email = new URL(req.url).searchParams.get("email")?.trim() || null;
-  const course = await withDbRetry(() =>
-  prisma.course.findUnique({
-    where: { slug: params.slug },
-    include: {
-      modules: {
-        orderBy: { order: "asc" },
-        include: { lessons: { orderBy: { order: "asc" }, include: { quiz: { include: { questions: true } } } } },
+    const user = await getCurrentUser();
+    const course = await withDbRetry(() =>
+    prisma.course.findUnique({
+      where: { slug: params.slug },
+      include: {
+        modules: {
+          orderBy: { order: "asc" },
+          include: { lessons: { orderBy: { order: "asc" }, include: { quiz: { include: { questions: true } } } } },
+        },
       },
-    },
-  })
-);
+    })
+  );
     if (!course) {
       return NextResponse.json({ error: "Course not found." }, { status: 404 });
     }
 
     let enrolled = false;
-    if (email) {
-      const user = await withDbRetry(() =>
-        prisma.user.findUnique({ where: { email }, select: { id: true } })
+    if (user) {
+      const enrollment = await withDbRetry(() =>
+        prisma.enrollment.findUnique({
+          where: { userId_courseId: { userId: user.id, courseId: course.id } },
+          select: { id: true },
+        })
       );
-      if (user) {
-        const enrollment = await withDbRetry(() =>
-          prisma.enrollment.findUnique({
-            where: { userId_courseId: { userId: user.id, courseId: course.id } },
-            select: { id: true },
-          })
-        );
-        enrolled = !!enrollment;
-      }
+      enrolled = !!enrollment;
     }
 
     const modules = course.modules.map((m) => ({

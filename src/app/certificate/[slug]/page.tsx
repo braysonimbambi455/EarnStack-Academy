@@ -15,6 +15,7 @@ export default function Certificate() {
   const [completedDate, setCompletedDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [certId, setCertId] = useState("");
   const [enrolled, setEnrolled] = useState(false);
 
   useEffect(() => {
@@ -37,17 +38,29 @@ export default function Certificate() {
           setCourseTitle(d.course.title);
           setEnrolled(!!d.enrolled);
           const total = d.course.modules.reduce((a: number, m: any) => a + m.lessons.length, 0);
-          const saved = localStorage.getItem(userKey(`course-progress-${slug}`));
-          const completed = saved ? JSON.parse(saved).length : 0;
-          if (total === 0 || completed < total) {
-            setError("You have not completed this course yet. Finish all lessons to earn your certificate.");
-          } else {
-            const date = localStorage.getItem(userKey(`course-completed-date-${slug}`)) || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-            setCompletedDate(date);
-            if (!localStorage.getItem(userKey(`course-completed-date-${slug}`))) {
-              localStorage.setItem(userKey(`course-completed-date-${slug}`), date);
-            }
-          }
+          // Load progress from DB
+          fetch(`/api/progress?courseId=${d.course.id}`)
+            .then((r) => r.json().catch(() => ({})))
+            .then((p) => {
+              const completed = p.ok && Array.isArray(p.completed) ? p.completed.length : 0;
+              if (total === 0 || completed < total) {
+                setError("You have not completed this course yet. Finish all lessons to earn your certificate.");
+              } else {
+                const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+                setCompletedDate(date);
+                fetch("/api/certificate/issue", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ slug }),
+                })
+                  .then((r) => r.json().catch(() => ({})))
+                  .then((cd) => { if (cd.ok && cd.certificateId) setCertId(cd.certificateId); })
+                  .catch(() => {});
+              }
+            })
+            .catch(() => {
+              setError("You have not completed this course yet. Finish all lessons to earn your certificate.");
+            });
         } else {
           setError("Course not found.");
         }
@@ -126,7 +139,8 @@ export default function Certificate() {
         </div>
 
         <div style={{ marginTop: 32, paddingTop: 20, borderTop: "1px solid #e2e8f0" }}>
-          <p style={{ fontSize: 12, color: "#94a3b8", margin: 0 }}>Certificate ID: {slug.toUpperCase()}-{studentName.replace(/\s+/g, "").toUpperCase().slice(0, 6)}-{completedDate.replace(/[^0-9]/g, "").slice(0, 8)}</p>
+          <p style={{ fontSize: 12, color: "#94a3b8", margin: 0 }}>Certificate ID: {certId || "..."}</p>
+          {certId && <p style={{ fontSize: 12, color: "#153b65", margin: "4px 0 0" }}><a href={`/verify/${certId}`} style={{ color: "#153b65", fontWeight: 600 }}>Verify this certificate →</a></p>}
         </div>
       </div>
 
