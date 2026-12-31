@@ -98,37 +98,33 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
 
   useEffect(() => {
     const email = localStorage.getItem("email") || "";
-    if (!email) {
-      setLoading(false);
-      return;
-    }
     fetch(`/api/courses/${params.slug}?email=${encodeURIComponent(email)}`)
       .then((r) => r.json().catch(() => ({})))
       .then((d) => {
         if (d.ok) {
           setCourse(d.course);
           setEnrolled(!!d.enrolled);
-          // Load progress from DB (server-side source of truth)
-          fetch(`/api/progress?courseId=${d.course.id}`)
-            .then((r) => r.json().catch(() => ({})))
-            .then((p) => {
-              if (p.ok) {
-                setCompletedLessons(Array.isArray(p.completed) ? p.completed : []);
-                setQuizResults(p.quizResults && typeof p.quizResults === "object" ? p.quizResults : {});
-                // Cache locally for offline display
-                try {
-                  localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(Array.isArray(p.completed) ? p.completed : []));
-                  localStorage.setItem(userKey(`quiz-results-${params.slug}`), JSON.stringify(p.quizResults && typeof p.quizResults === "object" ? p.quizResults : {}));
-                } catch {}
-              }
-            })
-            .catch(() => {
-              // Fall back to localStorage cache
-              const saved = localStorage.getItem(userKey(`course-progress-${params.slug}`));
-              if (saved) { try { setCompletedLessons(JSON.parse(saved)); } catch {} }
-              const qr = localStorage.getItem(userKey(`quiz-results-${params.slug}`));
-              if (qr) { try { setQuizResults(JSON.parse(qr)); } catch {} }
-            });
+          if (email) {
+            // Load progress from DB (server-side source of truth)
+            fetch(`/api/progress?courseId=${d.course.id}`)
+              .then((r) => r.json().catch(() => ({})))
+              .then((p) => {
+                if (p.ok) {
+                  setCompletedLessons(Array.isArray(p.completed) ? p.completed : []);
+                  setQuizResults(p.quizResults && typeof p.quizResults === "object" ? p.quizResults : {});
+                  try {
+                    localStorage.setItem(userKey(`course-progress-${params.slug}`), JSON.stringify(Array.isArray(p.completed) ? p.completed : []));
+                    localStorage.setItem(userKey(`quiz-results-${params.slug}`), JSON.stringify(p.quizResults && typeof p.quizResults === "object" ? p.quizResults : {}));
+                  } catch {}
+                }
+              })
+              .catch(() => {
+                const saved = localStorage.getItem(userKey(`course-progress-${params.slug}`));
+                if (saved) { try { setCompletedLessons(JSON.parse(saved)); } catch {} }
+                const qr = localStorage.getItem(userKey(`quiz-results-${params.slug}`));
+                if (qr) { try { setQuizResults(JSON.parse(qr)); } catch {} }
+              });
+          }
         } else {
           setEnrolled(false);
         }
@@ -136,7 +132,9 @@ export default function CourseDetail({ params }: { params: { slug: string } }) {
       .catch(() => {
         setDbHealth({ status: "down", message: "Unable to reach the database. Please try again." });
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+      });
   }, [params.slug]);
 
   async function enroll() {
